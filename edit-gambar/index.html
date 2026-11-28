@@ -1,0 +1,633 @@
+<!doctype html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Edit Gambar Sinematik | Shah Mahpob</title>
+  <meta name="description" content="Tukar gambar jadi gaya sinematik, HD dan 4K terus dalam telefon. Percuma, gambar tak dimuat naik ke mana-mana." />
+  <meta property="og:title" content="Edit Gambar Sinematik, HD &amp; 4K" />
+  <meta property="og:description" content="Pilih gambar, pilih gaya, simpan HD / 4K. Semua diproses dalam telefon awak." />
+  <meta name="theme-color" content="#141110" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root { --bg: #141110; --card: #1e1a18; --ln: #312b28; --o: #ee7a4c; --od: #cc5a2c; --w: #f4efe9; --g: #a59f99; --gr: #25d366; }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { background: var(--bg); color: var(--w); font-family: "Montserrat", system-ui, sans-serif; line-height: 1.45; -webkit-font-smoothing: antialiased; padding-bottom: 40px; }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; color: inherit; }
+    .wrap { max-width: 560px; margin: 0 auto; padding: 0 16px; }
+    .glow { position: fixed; inset: 0; pointer-events: none; background: radial-gradient(ellipse 80% 40% at 50% 0%, rgba(238,122,76,.18), transparent 70%); z-index: -1; }
+    .back { display: inline-block; margin-top: 18px; color: var(--g); font-size: 13px; font-weight: 700; }
+    header { padding: 18px 0 8px; }
+    .kick { font-size: 12px; font-weight: 800; letter-spacing: .2em; color: var(--g); text-transform: uppercase; }
+    h1 { margin-top: 6px; font-size: 30px; font-weight: 900; line-height: 1.08; }
+    h1 span { color: var(--o); }
+    .sub { margin-top: 8px; color: var(--g); font-size: 14px; font-weight: 500; }
+    .drop { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; margin-top: 20px; min-height: 220px; padding: 24px; border: 2px dashed var(--o); border-radius: 22px; background: var(--card); text-align: center; cursor: pointer; transition: background .15s; }
+    .drop.over { background: #2a221e; }
+    .drop b { font-size: 20px; font-weight: 900; }
+    .drop small { color: var(--g); font-size: 13px; font-weight: 600; }
+    .drop .ico { font-size: 44px; line-height: 1; }
+    .btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 54px; border-radius: 16px; font-weight: 800; font-size: 16px; border: 0; cursor: pointer; transition: transform .12s; }
+    .btn:active { transform: scale(.97); }
+    .btn.main { background: var(--o); color: #1b0d06; }
+    .btn.wa { background: var(--gr); color: #06290f; }
+    .btn.ghost { background: var(--card); border: 2px solid var(--ln); }
+    .btn:disabled { opacity: .5; }
+    .note { margin-top: 14px; padding: 12px 14px; border-radius: 14px; background: var(--card); border: 2px solid var(--ln); color: var(--g); font-size: 12.5px; font-weight: 500; }
+    .note b { color: var(--w); }
+    /* editor */
+    .stage { position: sticky; top: 0; z-index: 5; margin: 16px -16px 0; padding: 10px 16px; background: var(--bg); }
+    .frame { position: relative; display: flex; align-items: center; justify-content: center; height: 46vh; min-height: 240px; border-radius: 16px; background: #0b0908; overflow: hidden; }
+    #view { display: block; width: 100%; height: 100%; object-fit: contain; touch-action: none; }
+    .cmp { position: absolute; right: 8px; bottom: 8px; padding: 8px 12px; border-radius: 999px; border: 0; background: rgba(20,17,16,.82); font-size: 12px; font-weight: 800; cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+    .cmp.on { background: var(--o); color: #1b0d06; }
+    .busy { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; flex-direction: column; gap: 10px; background: rgba(11,9,8,.72); font-weight: 800; font-size: 14px; }
+    .busy.on { display: flex; }
+    .spin { width: 34px; height: 34px; border-radius: 50%; border: 4px solid var(--ln); border-top-color: var(--o); animation: sp .8s linear infinite; }
+    @keyframes sp { to { transform: rotate(360deg); } }
+    .info { margin-top: 8px; color: var(--g); font-size: 12px; font-weight: 600; text-align: center; }
+    .info b { color: var(--w); }
+    section { margin-top: 22px; }
+    h2 { font-size: 12px; font-weight: 800; letter-spacing: .16em; color: var(--g); text-transform: uppercase; display: flex; justify-content: space-between; align-items: center; }
+    h2 button { border: 0; background: none; color: var(--o); font-size: 12px; font-weight: 800; letter-spacing: .05em; cursor: pointer; }
+    .presets { display: flex; gap: 10px; margin: 10px -16px 0; padding: 2px 16px 6px; overflow-x: auto; scrollbar-width: none; }
+    .presets::-webkit-scrollbar { display: none; }
+    .pre { flex: none; width: 92px; border: 0; background: none; cursor: pointer; text-align: center; }
+    .pre canvas { display: block; width: 92px; height: 92px; border-radius: 14px; border: 3px solid var(--ln); background: var(--card); }
+    .pre span { display: block; margin-top: 5px; font-size: 11.5px; font-weight: 800; line-height: 1.2; color: var(--g); }
+    .pre.on canvas { border-color: var(--o); }
+    .pre.on span { color: var(--o); }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .chip { min-height: 40px; padding: 0 14px; border-radius: 999px; border: 2px solid var(--ln); background: var(--card); font-size: 13px; font-weight: 800; cursor: pointer; }
+    .chip small { color: var(--g); font-weight: 700; margin-left: 4px; }
+    .chip.on { border-color: var(--o); color: var(--o); }
+    .chip.on small { color: var(--o); }
+    .panel { margin-top: 10px; padding: 6px 14px 12px; border-radius: 18px; background: var(--card); border: 2px solid var(--ln); }
+    .sl { padding-top: 10px; }
+    .sl .top { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; }
+    .sl .top output { color: var(--o); font-weight: 800; min-width: 36px; text-align: right; }
+    input[type=range] { width: 100%; height: 30px; background: none; -webkit-appearance: none; appearance: none; cursor: pointer; }
+    input[type=range]::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: var(--ln); }
+    input[type=range]::-moz-range-track { height: 6px; border-radius: 3px; background: var(--ln); }
+    input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; margin-top: -9px; border-radius: 50%; background: var(--w); border: 4px solid var(--o); }
+    input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: var(--w); border: 4px solid var(--o); }
+    .tog { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 12px; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .tog input { width: 46px; height: 28px; flex: none; -webkit-appearance: none; appearance: none; border-radius: 999px; background: var(--ln); position: relative; cursor: pointer; transition: background .15s; }
+    .tog input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: var(--w); transition: transform .15s; }
+    .tog input:checked { background: var(--o); }
+    .tog input:checked::after { transform: translateX(18px); }
+    details.panel summary { list-style: none; padding: 8px 0 2px; font-size: 13px; font-weight: 800; cursor: pointer; display: flex; justify-content: space-between; }
+    details.panel summary::-webkit-details-marker { display: none; }
+    details.panel summary::after { content: "▾"; color: var(--g); }
+    details.panel[open] summary::after { content: "▴"; }
+    .actions { display: grid; gap: 10px; margin-top: 14px; }
+    .done { display: none; margin-top: 14px; padding: 16px; border-radius: 18px; border: 2px solid var(--gr); background: #12221a; }
+    .done.on { display: block; }
+    .done p { font-size: 14px; font-weight: 800; }
+    .done small { display: block; margin-top: 2px; color: var(--g); font-size: 12px; font-weight: 600; }
+    .done .actions { margin-top: 12px; }
+    .err { margin-top: 12px; color: #ff8f80; font-size: 13px; font-weight: 700; display: none; }
+    .err.on { display: block; }
+    @media (min-width: 960px) {
+      .wrap.wide { max-width: 1180px; }
+      .ed { display: grid; grid-template-columns: 1fr 400px; gap: 28px; align-items: start; }
+      .stage { margin: 16px 0 0; padding: 0; top: 16px; }
+      .frame { height: calc(100vh - 80px); }
+    }
+  </style>
+</head>
+<body>
+  <div class="glow"></div>
+  <div class="wrap" id="wrap">
+    <a class="back" href="/">← Laman utama</a>
+    <header>
+      <div class="kick">Alat percuma</div>
+      <h1>Gambar jadi <span>sinematik</span>, HD &amp; 4K</h1>
+      <p class="sub">Pilih gambar, pilih gaya, laras sikit, simpan. Semua diproses dalam telefon awak sendiri.</p>
+    </header>
+
+    <label class="drop" id="drop" for="file">
+      <span class="ico">📷</span>
+      <b>Pilih gambar</b>
+      <small>Dari galeri atau kamera · JPG / PNG / HEIC</small>
+      <input type="file" id="file" accept="image/*" hidden />
+    </label>
+    <p class="err" id="err"></p>
+
+    <div class="ed" id="ed" hidden>
+      <div class="stage">
+        <div class="frame">
+          <canvas id="view"></canvas>
+          <button class="cmp" id="cmp" type="button">Tekan &amp; tahan: lihat asal</button>
+          <div class="busy" id="busy"><div class="spin"></div><span id="busyTxt">Memproses…</span></div>
+        </div>
+        <div class="info" id="info"></div>
+      </div>
+
+      <div class="ctrl">
+        <section>
+          <h2>1 · Pilih gaya</h2>
+          <div class="presets" id="presets"></div>
+        </section>
+
+        <section>
+          <h2>2 · Bentuk gambar</h2>
+          <div class="chips" id="aspects"></div>
+          <div class="panel">
+            <div class="sl" id="posWrap">
+              <div class="top"><span>Geser kedudukan potong</span><output id="posOut">0</output></div>
+              <input type="range" id="pos" min="-100" max="100" value="0" />
+            </div>
+            <label class="tog"><span>Bar hitam sinematik (gaya wayang)</span><input type="checkbox" id="bars" checked /></label>
+          </div>
+        </section>
+
+        <section>
+          <h2>3 · Laras <button type="button" id="reset">Set semula</button></h2>
+          <div id="groups"></div>
+        </section>
+
+        <section>
+          <h2>4 · Saiz simpan</h2>
+          <div class="chips" id="sizes"></div>
+          <div class="actions">
+            <button class="btn main" id="save" type="button">✨ Proses &amp; simpan</button>
+          </div>
+          <div class="done" id="done">
+            <p id="doneTxt">Siap!</p>
+            <small id="doneSub"></small>
+            <div class="actions">
+              <a class="btn wa" id="dl" href="#" download>⬇️ Muat turun gambar</a>
+              <button class="btn ghost" id="share" type="button" hidden>📤 Kongsi / simpan ke galeri</button>
+            </div>
+          </div>
+          <div class="actions">
+            <label class="btn ghost" for="file">🔄 Tukar gambar lain</label>
+          </div>
+        </section>
+
+        <p class="note"><b>Tentang HD &amp; 4K:</b> gambar dibesarkan dengan kualiti tinggi dan ditajamkan secara automatik. Detail yang tiada dalam gambar asal tak boleh dicipta, jadi gunakan gambar paling jelas yang ada untuk hasil terbaik.</p>
+        <p class="note"><b>Privasi:</b> gambar tak dimuat naik ke mana-mana. Semuanya diproses dalam telefon / komputer awak.</p>
+      </div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  "use strict";
+  const $ = (s) => document.querySelector(s);
+
+  /* ---------- tetapan ---------- */
+  const GROUPS = [
+    ["Cahaya & warna", true, [
+      ["exposure", "Cahaya", -100, 100],
+      ["contrast", "Kontras", -100, 100],
+      ["highlights", "Kawasan terang", -100, 100],
+      ["shadows", "Kawasan gelap", -100, 100],
+      ["warmth", "Suhu (sejuk ↔ hangat)", -100, 100],
+      ["tint", "Tint (hijau ↔ merah jambu)", -100, 100],
+      ["saturation", "Saturasi", -100, 100],
+      ["vibrance", "Warna hidup (vibrance)", -100, 100],
+    ]],
+    ["Sinematik", true, [
+      ["teal", "Teal & oren (warna filem)", 0, 100],
+      ["fade", "Pudar filem", 0, 100],
+      ["vignette", "Vignette (tepi gelap)", 0, 100],
+      ["grain", "Grain filem", 0, 100],
+    ]],
+    ["Ketajaman (HD)", true, [
+      ["clarity", "Kejelasan", 0, 100],
+      ["sharpen", "Tajam", 0, 100],
+    ]],
+  ];
+  const KEYS = GROUPS.flatMap((g) => g[2].map((s) => s[0]));
+  const ZERO = Object.fromEntries(KEYS.map((k) => [k, 0]));
+  ZERO.bw = false;
+
+  const PRESETS = [
+    { id: "asal", name: "Asal", p: {} },
+    { id: "sinematik", name: "Sinematik", p: { exposure: -8, contrast: 30, highlights: -48, shadows: 6, warmth: 8, saturation: -14, vibrance: 16, teal: 70, fade: 12, vignette: 42, grain: 16, clarity: 18, sharpen: 24 } },
+    { id: "potret", name: "Potret Sinematik", p: { exposure: 3, contrast: 18, highlights: -40, shadows: 14, warmth: 12, tint: 3, saturation: -4, vibrance: 18, teal: 30, fade: 6, vignette: 28, grain: 6, clarity: 10, sharpen: 25 } },
+    { id: "hd", name: "HD Tajam", p: { contrast: 14, highlights: -22, shadows: 20, vibrance: 28, clarity: 35, sharpen: 50 } },
+    { id: "showroom", name: "Showroom Kereta", p: { exposure: 4, contrast: 26, highlights: -28, shadows: 22, saturation: 8, vibrance: 32, warmth: 2, clarity: 42, sharpen: 45, vignette: 18 } },
+    { id: "hangat", name: "Filem Hangat", p: { contrast: 10, highlights: -22, warmth: 26, tint: 6, saturation: -14, teal: 15, fade: 26, vignette: 30, grain: 28, sharpen: 12 } },
+    { id: "moody", name: "Moody Gelap", p: { exposure: -16, contrast: 34, highlights: -45, shadows: -8, warmth: -6, saturation: -26, teal: 48, fade: 8, vignette: 50, grain: 18, clarity: 22, sharpen: 20 } },
+    { id: "bw", name: "Hitam Putih", p: { bw: true, contrast: 36, highlights: -22, shadows: 10, clarity: 26, sharpen: 25, vignette: 36, grain: 24 } },
+  ];
+
+  const ASPECTS = [
+    { id: "asal", l: "Asal", r: 0 },
+    { id: "169", l: "16:9", s: "YouTube", r: 16 / 9 },
+    { id: "239", l: "2.39:1", s: "Wayang", r: 2.39 },
+    { id: "45", l: "4:5", s: "IG / FB", r: 4 / 5 },
+    { id: "916", l: "9:16", s: "TikTok", r: 9 / 16 },
+    { id: "11", l: "1:1", r: 1 },
+  ];
+  const SIZES = [
+    { v: 1280, l: "HD" },
+    { v: 1920, l: "Full HD" },
+    { v: 2560, l: "2K" },
+    { v: 3840, l: "4K" },
+    { v: 0, l: "Saiz asal" },
+  ];
+  const MAX_AREA = 16e6; // had kanvas iPhone
+  const PREVIEW_LONG = 1200;
+
+  const st = { p: { ...ZERO }, preset: "asal", aspect: "asal", pos: 0, bars: true, size: 3840 };
+  let img = null, imgName = "gambar", base = null, rafId = 0, blobUrl = null, lastBlob = null;
+
+  /* ---------- utiliti kanvas ---------- */
+  function mk(w, h) {
+    const c = document.createElement("canvas");
+    c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h));
+    const x = c.getContext("2d", { willReadFrequently: true });
+    x.imageSmoothingEnabled = true; x.imageSmoothingQuality = "high";
+    return [c, x];
+  }
+
+  // Ubah saiz berperingkat supaya kecil tak bergerigi & besar tak berpetak
+  function resample(src, cr, w, h) {
+    let cur = src, sx = cr.sx, sy = cr.sy, sw = cr.sw, sh = cr.sh, tmp = [];
+    while (sw / 2 >= w && sh / 2 >= h) {
+      const [c, x] = mk(sw / 2, sh / 2);
+      x.drawImage(cur, sx, sy, sw, sh, 0, 0, c.width, c.height);
+      tmp.push(c); cur = c; sx = sy = 0; sw = c.width; sh = c.height;
+    }
+    while (w > sw * 2) {
+      const [c, x] = mk(sw * 2, sh * 2);
+      x.drawImage(cur, sx, sy, sw, sh, 0, 0, c.width, c.height);
+      tmp.push(c); cur = c; sx = sy = 0; sw = c.width; sh = c.height;
+    }
+    const [c, x] = mk(w, h);
+    x.drawImage(cur, sx, sy, sw, sh, 0, 0, c.width, c.height);
+    tmp.forEach((t) => { t.width = t.height = 0; });
+    return [c, x];
+  }
+
+  function makeBase(src, cr, w, h) {
+    const [c, x] = resample(src, cr, w, h);
+    const b = { w: c.width, h: c.height, canvas: c, data: x.getImageData(0, 0, c.width, c.height).data, blur: null, noise: null };
+    return b;
+  }
+
+  function getBlur(b) {
+    if (b.blur) return b.blur;
+    const long = Math.max(b.w, b.h), k = 90 / long;
+    const [s1, x1] = mk(b.w * k, b.h * k); x1.drawImage(b.canvas, 0, 0, s1.width, s1.height);
+    const [s2, x2] = mk(s1.width * 3, s1.height * 3); x2.drawImage(s1, 0, 0, s2.width, s2.height);
+    const [c, x] = mk(b.w, b.h); x.drawImage(s2, 0, 0, b.w, b.h);
+    b.blur = x.getImageData(0, 0, b.w, b.h).data;
+    s1.width = s2.width = c.width = 0;
+    return b.blur;
+  }
+
+  function getNoise(b) {
+    if (b.noise) return b.noise;
+    const long = Math.max(b.w, b.h), gs = Math.max(1, Math.round(long / 1400));
+    const nw = Math.ceil(b.w / gs), nh = Math.ceil(b.h / gs);
+    const [nc, nx] = mk(nw, nh);
+    const id = nx.createImageData(nw, nh), d = id.data;
+    let seed = 1337;
+    for (let i = 0; i < d.length; i += 4) {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      d[i] = d[i + 1] = d[i + 2] = seed >>> 24; d[i + 3] = 255;
+    }
+    nx.putImageData(id, 0, 0);
+    const [c, x] = mk(b.w, b.h); x.drawImage(nc, 0, 0, b.w, b.h);
+    const full = x.getImageData(0, 0, b.w, b.h).data;
+    const n = new Uint8Array(b.w * b.h);
+    for (let i = 0, j = 0; j < n.length; i += 4, j++) n[j] = full[i];
+    nc.width = c.width = 0;
+    return (b.noise = n);
+  }
+
+  const sm = (a, b, t) => { t = (t - a) / (b - a); t = t < 0 ? 0 : t > 1 ? 1 : t; return t * t * (3 - 2 * t); };
+
+  /* ---------- enjin warna ---------- */
+  function processImg(b, p, extraSharp) {
+    const w = b.w, h = b.h, src = b.data;
+    const out = new ImageData(w, h), d = out.data;
+    const ex = Math.pow(2, p.exposure / 100);
+    const cv = p.contrast / 100, con = cv >= 0 ? 1 + cv * 0.7 : 1 + cv * 0.5;
+    const hl = p.highlights / 100, sh = p.shadows / 100, wa = p.warmth / 100, ti = p.tint / 100;
+    const sat = 1 + p.saturation / 100, vib = p.vibrance / 100, te = p.teal / 100, fa = p.fade / 100;
+    const cl = p.clarity / 100, vg = p.vignette / 100, gr = p.grain / 100, bw = !!p.bw;
+    const blur = cl > 0 ? getBlur(b) : null;
+    const noise = gr > 0 ? getNoise(b) : null;
+    const cx = w / 2, cy = h / 2, invR = 1 / Math.sqrt(cx * cx + cy * cy);
+    const lift = fa * 0.12, top = 1 - fa * 0.07;
+    const sharp = Math.min(1.4, (p.sharpen / 100) * 0.9 + (extraSharp || 0));
+    const needPass2 = sharp > 0 || gr > 0;
+    const lum = needPass2 ? new Uint8ClampedArray(w * h) : null;
+
+    for (let y = 0, i = 0, j = 0; y < h; y++) {
+      const dy = y - cy, dy2 = dy * dy;
+      for (let x = 0; x < w; x++, i += 4, j++) {
+        let r = src[i] / 255 * ex, g = src[i + 1] / 255 * ex, bl = src[i + 2] / 255 * ex;
+        if (wa) { r += wa * 0.08; bl -= wa * 0.08; }
+        if (ti) { g -= ti * 0.06; r += ti * 0.02; bl += ti * 0.02; }
+        let l = 0.2126 * r + 0.7152 * g + 0.0722 * bl;
+        if (blur) {
+          const bv = (0.2126 * blur[i] + 0.7152 * blur[i + 1] + 0.0722 * blur[i + 2]) / 255 * ex;
+          const m = 2 * l - 1, mw = 1 - m * m;
+          if (mw > 0) { const dd = (l - bv) * cl * 1.6 * mw; r += dd; g += dd; bl += dd; l += dd; }
+        }
+        if (hl || sh) {
+          const lc = l < 0 ? 0 : l > 1 ? 1 : l;
+          const dd = hl * 0.32 * sm(0.45, 1, lc) + sh * 0.3 * (1 - sm(0, 0.55, lc));
+          r += dd; g += dd; bl += dd; l += dd;
+        }
+        if (con !== 1) { r = (r - 0.5) * con + 0.5; g = (g - 0.5) * con + 0.5; bl = (bl - 0.5) * con + 0.5; l = (l - 0.5) * con + 0.5; }
+        if (sat !== 1 || vib) {
+          const mx = r > g ? (r > bl ? r : bl) : (g > bl ? g : bl), mn = r < g ? (r < bl ? r : bl) : (g < bl ? g : bl);
+          let cs = (mx - mn) * 1.4; cs = cs > 1 ? 1 : cs;
+          const s = sat * (1 + vib * (1 - cs));
+          r = l + (r - l) * s; g = l + (g - l) * s; bl = l + (bl - l) * s;
+        }
+        if (te) {
+          const lc = l < 0 ? 0 : l > 1 ? 1 : l, a = lc * lc, z = (1 - lc) * (1 - lc);
+          r += te * (0.09 * a - 0.08 * z); g += te * (0.015 * a + 0.02 * z); bl += te * (-0.09 * a + 0.08 * z);
+        }
+        if (bw) { r = g = bl = 0.2126 * r + 0.7152 * g + 0.0722 * bl; }
+        if (fa) { r = lift + r * (top - lift); g = lift + g * (top - lift); bl = lift + bl * (top - lift); }
+        if (vg) {
+          const dx = x - cx, f = 1 - vg * 0.72 * sm(0.3, 1.05, Math.sqrt(dx * dx + dy2) * invR);
+          r *= f; g *= f; bl *= f;
+        }
+        d[i] = r * 255; d[i + 1] = g * 255; d[i + 2] = bl * 255; d[i + 3] = 255;
+        if (lum) lum[j] = 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2];
+      }
+    }
+
+    if (needPass2) {
+      const gk = gr * 0.15 * 255;
+      for (let y = 0, j = 0; y < h; y++) {
+        for (let x = 0; x < w; x++, j++) {
+          let dd = 0;
+          if (sharp && x > 0 && y > 0 && x < w - 1 && y < h - 1) {
+            const c = lum[j];
+            dd = sharp * (4 * c - lum[j - 1] - lum[j + 1] - lum[j - w] - lum[j + w]);
+            if (dd > 60) dd = 60; else if (dd < -60) dd = -60;
+          }
+          if (noise) {
+            const lc = lum[j] / 255, mw = 1 - (2 * lc - 1) * (2 * lc - 1) * 0.7;
+            dd += (noise[j] / 255 - 0.5) * gk * mw;
+          }
+          if (dd) { const i = j * 4; d[i] += dd; d[i + 1] += dd; d[i + 2] += dd; }
+        }
+      }
+    }
+    return out;
+  }
+
+  function drawBars(x, w, h) {
+    if (!st.bars) return;
+    // landskap: potong jadi 2.39:1 · potret / segi empat: bar nipis
+    const bh = w / h >= 1.5 ? Math.max(0, (h - w / 2.39) / 2) : h * 0.09;
+    if (bh < 1) return;
+    x.fillStyle = "#000";
+    x.fillRect(0, 0, w, Math.round(bh));
+    x.fillRect(0, h - Math.round(bh), w, Math.round(bh));
+  }
+
+  /* ---------- saiz & potong ---------- */
+  function crop() {
+    const iw = img.naturalWidth, ih = img.naturalHeight;
+    const a = ASPECTS.find((x) => x.id === st.aspect), r = a.r || iw / ih, pos = st.pos / 100;
+    if (iw / ih > r + 1e-6) { const sw = ih * r; return { sx: ((iw - sw) / 2) * (1 + pos), sy: 0, sw, sh: ih, slack: "x" }; }
+    if (iw / ih < r - 1e-6) { const sh = iw / r; return { sx: 0, sy: ((ih - sh) / 2) * (1 + pos), sw: iw, sh, slack: "y" }; }
+    return { sx: 0, sy: 0, sw: iw, sh: ih, slack: "" };
+  }
+  function fit(cr, long) {
+    let L = long || Math.max(cr.sw, cr.sh);
+    let w, h;
+    if (cr.sw >= cr.sh) { w = L; h = (L * cr.sh) / cr.sw; } else { h = L; w = (L * cr.sw) / cr.sh; }
+    if (w * h > MAX_AREA) { const k = Math.sqrt(MAX_AREA / (w * h)); w *= k; h *= k; }
+    return { w: Math.round(w), h: Math.round(h) };
+  }
+
+  /* ---------- paparan ---------- */
+  const view = $("#view"), vx = view.getContext("2d");
+
+  function rebuildBase() {
+    const cr = crop();
+    const pl = Math.min(PREVIEW_LONG, Math.max(cr.sw, cr.sh));
+    const { w, h } = fit(cr, pl);
+    if (base) base.canvas.width = 0;
+    base = makeBase(img, cr, w, h);
+    view.width = w; view.height = h;
+    $("#posWrap").style.display = cr.slack ? "" : "none";
+    updateInfo();
+    render();
+  }
+
+  function render() {
+    cancelAnimationFrame(rafId);
+    rafId = requestAnimationFrame(() => {
+      if (!base) return;
+      vx.putImageData(processImg(base, st.p, 0), 0, 0);
+      drawBars(vx, base.w, base.h);
+    });
+  }
+
+  function showOriginal() {
+    if (!base) return;
+    cancelAnimationFrame(rafId);
+    vx.putImageData(new ImageData(base.data, base.w, base.h), 0, 0);
+  }
+
+  function updateInfo() {
+    const cr = crop(), o = fit(cr, st.size);
+    const lbl = SIZES.find((s) => s.v === st.size).l;
+    $("#info").innerHTML = `Asal <b>${img.naturalWidth}×${img.naturalHeight}</b> → Simpan <b>${o.w}×${o.h}</b> (${lbl})`;
+    hideDone();
+  }
+
+  /* ---------- bina UI ---------- */
+  function buildSliders() {
+    const root = $("#groups");
+    GROUPS.forEach(([title, open, list]) => {
+      const det = document.createElement("details");
+      det.className = "panel"; det.open = open;
+      det.innerHTML = `<summary>${title}</summary>`;
+      list.forEach(([k, label, min, max]) => {
+        const el = document.createElement("div");
+        el.className = "sl";
+        el.innerHTML = `<div class="top"><span>${label}</span><output>0</output></div><input type="range" min="${min}" max="${max}" value="0" data-k="${k}" aria-label="${label}">`;
+        const inp = el.querySelector("input"), out = el.querySelector("output");
+        inp.addEventListener("input", () => { st.p[k] = +inp.value; out.textContent = inp.value; markCustom(); render(); });
+        el.querySelector(".top").addEventListener("dblclick", () => { inp.value = 0; inp.dispatchEvent(new Event("input")); });
+        det.appendChild(el);
+      });
+      if (title === "Cahaya & warna") {
+        const t = document.createElement("label");
+        t.className = "tog";
+        t.innerHTML = `<span>Hitam putih</span><input type="checkbox" id="bw">`;
+        t.querySelector("input").addEventListener("change", (e) => { st.p.bw = e.target.checked; markCustom(); render(); });
+        det.appendChild(t);
+      }
+      root.appendChild(det);
+    });
+  }
+  function syncSliders() {
+    document.querySelectorAll("#groups input[type=range]").forEach((inp) => {
+      inp.value = st.p[inp.dataset.k];
+      inp.parentElement.querySelector("output").textContent = inp.value;
+    });
+    $("#bw").checked = !!st.p.bw;
+  }
+  function markCustom() {
+    document.querySelectorAll(".pre").forEach((b) => b.classList.remove("on"));
+    st.preset = "";
+  }
+  function applyPreset(id) {
+    const pr = PRESETS.find((x) => x.id === id);
+    st.p = { ...ZERO, ...pr.p };
+    st.preset = id;
+    document.querySelectorAll(".pre").forEach((b) => b.classList.toggle("on", b.dataset.id === id));
+    syncSliders(); render(); hideDone();
+  }
+
+  function buildPresets() {
+    const root = $("#presets");
+    root.innerHTML = "";
+    const s = Math.min(img.naturalWidth, img.naturalHeight);
+    const cr = { sx: (img.naturalWidth - s) / 2, sy: (img.naturalHeight - s) / 2, sw: s, sh: s };
+    const tb = makeBase(img, cr, 184, 184);
+    PRESETS.forEach((pr) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "pre" + (pr.id === st.preset ? " on" : ""); b.dataset.id = pr.id;
+      const c = document.createElement("canvas"); c.width = c.height = 184;
+      c.getContext("2d").putImageData(processImg(tb, { ...ZERO, ...pr.p }, 0), 0, 0);
+      b.appendChild(c);
+      b.insertAdjacentHTML("beforeend", `<span>${pr.name}</span>`);
+      b.addEventListener("click", () => applyPreset(pr.id));
+      root.appendChild(b);
+    });
+    tb.canvas.width = 0;
+  }
+
+  function buildChips(rootSel, items, key, onPick) {
+    const root = $(rootSel);
+    items.forEach((it) => {
+      const v = it.id ?? it.v;
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "chip" + (st[key] === v ? " on" : "");
+      b.innerHTML = it.l + (it.s ? `<small>${it.s}</small>` : "");
+      b.addEventListener("click", () => {
+        st[key] = v;
+        root.querySelectorAll(".chip").forEach((c) => c.classList.remove("on"));
+        b.classList.add("on");
+        onPick();
+      });
+      root.appendChild(b);
+    });
+  }
+
+  /* ---------- muat gambar ---------- */
+  function loadFile(f) {
+    if (!f) return;
+    const err = $("#err");
+    err.classList.remove("on");
+    if (f.type && !f.type.startsWith("image/")) { err.textContent = "Fail ini bukan gambar."; err.classList.add("on"); return; }
+    const url = URL.createObjectURL(f);
+    const im = new Image();
+    im.decoding = "async";
+    im.onload = () => {
+      img = im;
+      imgName = (f.name || "gambar").replace(/\.[^.]+$/, "").replace(/[^\w-]+/g, "-").slice(0, 40) || "gambar";
+      $("#drop").hidden = true; $("#ed").hidden = false; $("#wrap").classList.add("wide");
+      st.pos = 0; $("#pos").value = 0; $("#posOut").textContent = "0";
+      if (st.preset === "asal" && !Object.values(st.p).some(Boolean)) applyPresetSilently("sinematik");
+      buildPresets(); rebuildBase();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+    im.onerror = () => {
+      URL.revokeObjectURL(url);
+      err.textContent = "Gambar tak dapat dibuka. Jika format HEIC, cuba buka di iPhone (Safari) atau tukar ke JPG dahulu.";
+      err.classList.add("on");
+    };
+    im.src = url;
+  }
+  function applyPresetSilently(id) {
+    const pr = PRESETS.find((x) => x.id === id);
+    st.p = { ...ZERO, ...pr.p }; st.preset = id; syncSliders();
+  }
+
+  /* ---------- simpan ---------- */
+  const busy = (on, t) => { $("#busy").classList.toggle("on", on); if (t) $("#busyTxt").textContent = t; };
+  const tick = () => new Promise((r) => setTimeout(r, 30));
+  function hideDone() { $("#done").classList.remove("on"); }
+
+  async function save() {
+    const btn = $("#save");
+    btn.disabled = true; busy(true, "Memproses gambar " + SIZES.find((s) => s.v === st.size).l + "…");
+    hideDone();
+    await tick();
+    try {
+      const cr = crop(), o = fit(cr, st.size);
+      const b = makeBase(img, cr, o.w, o.h);
+      const scale = o.w / cr.sw;
+      const extra = scale > 1.15 ? Math.min(0.45, (scale - 1) * 0.18) : 0;
+      const res = processImg(b, st.p, extra);
+      const x = b.canvas.getContext("2d");
+      x.putImageData(res, 0, 0);
+      drawBars(x, o.w, o.h);
+      const blob = await new Promise((r) => b.canvas.toBlob(r, "image/jpeg", 0.95));
+      b.canvas.width = 0;
+      if (!blob) throw new Error("toBlob");
+      if (blobUrl) URL.revokeObjectURL(blobUrl);
+      blobUrl = URL.createObjectURL(blob); lastBlob = blob;
+      const lbl = SIZES.find((s) => s.v === st.size).l.replace(/\s+/g, "");
+      const name = `${imgName}-${st.preset || "custom"}-${lbl}.jpg`;
+      const dl = $("#dl"); dl.href = blobUrl; dl.download = name;
+      $("#doneTxt").textContent = "✅ Siap! Gambar " + o.w + "×" + o.h;
+      $("#doneSub").textContent = (blob.size / 1048576).toFixed(1) + " MB · JPG kualiti tinggi";
+      const file = new File([blob], name, { type: "image/jpeg" });
+      const canShare = !!(navigator.canShare && navigator.canShare({ files: [file] }));
+      const sh = $("#share"); sh.hidden = !canShare; sh._file = file;
+      $("#done").classList.add("on");
+      $("#done").scrollIntoView({ behavior: "smooth", block: "center" });
+    } catch (e) {
+      const err = $("#err");
+      err.textContent = "Tak cukup memori untuk saiz ini. Cuba pilih saiz lebih kecil (contoh 2K atau Full HD).";
+      err.classList.add("on");
+      $("#save").after(err);
+    } finally {
+      btn.disabled = false; busy(false);
+    }
+  }
+
+  /* ---------- acara ---------- */
+  $("#file").addEventListener("change", (e) => { loadFile(e.target.files[0]); e.target.value = ""; });
+  const drop = $("#drop");
+  ["dragenter", "dragover"].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.add("over"); }));
+  ["dragleave", "drop"].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.remove("over"); }));
+  drop.addEventListener("drop", (e) => loadFile(e.dataTransfer.files[0]));
+  document.addEventListener("paste", (e) => { const f = [...(e.clipboardData?.files || [])][0]; if (f) loadFile(f); });
+
+  const cmp = $("#cmp");
+  const cmpOn = (e) => { e.preventDefault(); cmp.classList.add("on"); showOriginal(); };
+  const cmpOff = () => { if (!cmp.classList.contains("on")) return; cmp.classList.remove("on"); render(); };
+  cmp.addEventListener("pointerdown", cmpOn);
+  ["pointerup", "pointerleave", "pointercancel"].forEach((t) => cmp.addEventListener(t, cmpOff));
+  cmp.addEventListener("contextmenu", (e) => e.preventDefault());
+
+  $("#pos").addEventListener("input", (e) => { st.pos = +e.target.value; $("#posOut").textContent = e.target.value; rebuildBase(); });
+  $("#bars").addEventListener("change", (e) => { st.bars = e.target.checked; render(); hideDone(); });
+  $("#reset").addEventListener("click", () => applyPreset("asal"));
+  $("#save").addEventListener("click", save);
+  $("#share").addEventListener("click", async () => {
+    try { await navigator.share({ files: [$("#share")._file], title: "Gambar" }); } catch (e) { /* dibatalkan */ }
+  });
+
+  buildSliders();
+  buildChips("#aspects", ASPECTS, "aspect", () => { st.pos = 0; $("#pos").value = 0; $("#posOut").textContent = "0"; rebuildBase(); });
+  buildChips("#sizes", SIZES, "size", updateInfo);
+})();
+</script>
+</body>
+</html>
