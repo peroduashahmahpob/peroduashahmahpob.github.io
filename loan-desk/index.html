@@ -182,11 +182,12 @@ td.nowrap{white-space:nowrap}
 
 /* bottom nav */
 .bnav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
-.bnav .wrap{display:grid;grid-template-columns:repeat(4,1fr)}
-.bnav button{border:0;background:none;padding:8px 4px 10px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;font-weight:700;color:var(--muted);position:relative}
+.bnav .wrap{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding-left:4px;padding-right:4px}
+.bnav button{border:0;background:none;padding:8px 4px 10px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;font-weight:700;color:var(--muted);position:relative;white-space:nowrap}
 .bnav button svg{width:22px;height:22px}
 .bnav button[aria-current="page"]{color:var(--accent)}
 .badge{position:absolute;top:4px;left:calc(50% + 6px);background:var(--bad);color:#fff;font-size:10.5px;font-weight:800;border-radius:99px;padding:1px 6px;min-width:18px;text-align:center}
+.badge.g{background:var(--book)}
 
 /* sheet */
 #sheet{position:fixed;inset:0;z-index:40;display:flex;align-items:flex-end;justify-content:center}
@@ -263,8 +264,28 @@ details[open] summary{margin-bottom:8px}
 .ln .go{color:var(--muted);font-weight:700}
 .ln i{grid-column:2;display:block;height:8px;border-radius:0 4px 4px 0;min-width:2px}
 .ln[disabled]{cursor:default}.ln[disabled] .go{visibility:hidden}.ln[disabled] .v,.ln[disabled] .l{color:var(--muted)}
-.ans{border-radius:10px;background:var(--ok-soft);color:var(--ok);padding:10px 12px;font-size:14px;font-weight:700;margin:6px 0 10px}
-.ans.no{background:var(--surface-2);color:var(--muted)}
+.okbox{display:grid;grid-template-columns:auto minmax(0,1fr) 14px;gap:12px;align-items:center;width:100%;text-align:left;border:0;border-radius:12px;background:var(--ok-soft);color:var(--ok);padding:10px 12px;margin:2px 0 10px;font-weight:800;font-size:15px}
+.okbox b{font-size:30px;line-height:1;letter-spacing:-.02em}
+.okbox small{display:block;font-size:12px;font-weight:600}
+.okbox[disabled]{background:var(--surface-2);color:var(--muted);cursor:default}.okbox[disabled] .go{visibility:hidden}
+
+/* lulus & request kereta */
+.rq{border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:12px 12px 12px 16px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.rq.fendi{box-shadow:inset 4px 0 0 var(--fendi)} .rq.aishah{box-shadow:inset 4px 0 0 var(--aishah)}
+.rq.on{border-color:var(--accent);background:var(--accent-soft)}
+.rq label.ck{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;align-items:start;cursor:pointer}
+.rq input[type=checkbox]{width:24px;height:24px;margin:0;accent-color:var(--accent)}
+.rq input:disabled{opacity:.35}
+.rq dl{display:grid;grid-template-columns:58px minmax(0,1fr);gap:2px 8px;margin:6px 0 0;font-size:14px}
+.rq dt{color:var(--muted)} .rq dd{margin:0;font-weight:700;overflow-wrap:anywhere}
+.rq dd.no{color:var(--muted);font-weight:500}
+.rq .ft{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+#rqList{padding-bottom:120px}
+.rqbar{position:fixed;left:0;right:0;bottom:calc(58px + env(safe-area-inset-bottom,0px));z-index:15;background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(16,35,63,.12);padding:10px 0}
+.rqbar .wrap{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rqbar .t{flex:1 1 100%;font-size:14px;font-weight:700}
+.rqbar .btn{flex:1;text-align:center;text-decoration:none;white-space:nowrap}
+.btn.wa{background:#1B7F43;border-color:#1B7F43;color:#fff}
 .act{margin-top:10px;padding-top:2px}
 .act h4{margin:0 0 4px;font-size:13px;color:var(--fg)}
 .bt{width:100%;border-collapse:collapse;font-size:13px;min-width:0}
@@ -434,9 +455,17 @@ const api={
   setActive:(k,v)=>LIVE&&run(sb.from('profiles').update({aktif:v}).eq('pakar_key',k))
 };
 let myId=null, liveOk=false;
+async function fetchAll(t,...ord){
+  const out=[];
+  for(let i=0;;i+=1000){
+    let r=sb.from(t).select('*');ord.forEach(([k,up])=>r=r.order(k,{ascending:up}));
+    const {data,error}=await r.range(i,i+999);if(error)return {error};
+    out.push(...data);if(data.length<1000)return {data:out};
+  }
+}
 async function loadAll(){
-  const [c,s,l,p]=await Promise.all([sb.from('cases').select('*'),sb.from('submissions').select('*'),
-    sb.from('activity_log').select('*').order('at',{ascending:false}).limit(5000),sb.from('profiles').select('id,pakar_key,aktif,peranan')]);
+  const [c,s,l,p]=await Promise.all([fetchAll('cases',['id',true]),fetchAll('submissions',['id',true]),
+    fetchAll('activity_log',['at',false],['id',false]),sb.from('profiles').select('id,pakar_key,aktif,peranan')]);
   const err=c.error||s.error||l.error||p.error;if(err){toast('Gagal muat data: '+err.message);return false}
   const mine=(p.data||[]).find(x=>x.id===myId);
   if(!mine||!mine.aktif){await sb.auth.signOut();pref.me=null;savePref();db.cases=[];closeSheet();renderLogin('Akaun anda telah dimatikan oleh admin.');return false}
@@ -454,7 +483,7 @@ function reloadSoon(ms){clearTimeout(reloadT);reloadT=setTimeout(async()=>{if(!L
 function afterReload(){
   const ae=document.activeElement, panel=document.querySelector('#sheet .panel');
   const typing=ae&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName);
-  if(ae&&ae.id==='q'){renderList()}else if(!(typing&&panel&&panel.contains(ae))){refreshBehind()}else{refreshBehind()}
+  if(ae&&ae.id==='q'){renderList()}else if(ae&&(ae.id==='rqQ'||ae.dataset.rqbank)){if(ae.id==='rqQ')renderRq()}else if(!(typing&&panel&&panel.contains(ae))){refreshBehind()}else{refreshBehind()}
   if(openId&&panel&&document.getElementById('subs')&&!(typing&&panel.contains(ae))){
     if(!byId(openId)){closeSheet();toast('Kes ini telah dipadam.');return}
     const st=panel.scrollTop;renderDetail(openId);const np=document.querySelector('#sheet .panel');if(np)np.scrollTop=st}
@@ -499,6 +528,12 @@ function overall(c){
 const keyDate=c=>firstSubmit(c)||c.booking||(c._created?iso(new Date(c._created)):'')||lastT(c).slice(0,10);
 /* Tarikh VSO mula diisi, dari sejarah kes */
 const bookedDate=c=>{const l=c.log.find(x=>x.msg.startsWith('Kes Booked'));return l?l.t.slice(0,10):keyDate(c)};
+const okBanks=c=>c.subs.filter(s=>s.status==='Lulus');
+const isApproved=c=>isBooked(c)||okBanks(c).length>0;
+const approvedDate=c=>okBanks(c).map(s=>s.statusDate||s.submit).sort()[0]||bookedDate(c);
+/* Status request kereta disimpan dalam sejarah kes (tiada lajur baru): entri terkini yang dikira */
+const reqLog=c=>c.log.find(l=>l.msg.startsWith('Request kereta'));
+const isReq=c=>{const l=reqLog(c);return !!l&&!l.msg.includes('dibatalkan')};
 const sortDate=c=>pref.filter==='booked'?bookedDate(c):keyDate(c);
 const FAM=['Axia','Bezza','Myvi','Ativa','Alza','Traz','Aruz'];
 const fam=c=>FAM.find(k=>(c.model||'').toLowerCase().includes(k.toLowerCase()))||'Lain-lain';
@@ -522,9 +557,9 @@ function addLog(c,msg){c.log.unshift({t:nowStamp(),who:me(),msg});if(!c._new)api
 function inTab(c){return pref.tab==='semua'||c.pakar===pref.tab}
 function matchStatus(c,f){
   const o=overall(c)[0];
-  switch(f){case 'pending':return o==='Dalam proses';case 'lulus':return o==='Lulus';case 'booked':return o==='Booked';case 'tolak':return o==='Semua tolak';
+  switch(f){case 'pending':return o==='Dalam proses';case 'approved':return isApproved(c);case 'lulus':return o==='Lulus';case 'booked':return o==='Booked';case 'tolak':return o==='Semua tolak';
     case 'dca':return c.dca.on;case 'rma':return c.rma.on;case 'belum':return o==='Belum submit';
-    case 'semak':return isBooked(c)&&!c.subs.some(s=>s.status==='Lulus');case 'chase':return lateOf(c).length>0}
+    case 'semak':return isBooked(c)&&!okBanks(c).length;case 'chase':return lateOf(c).length>0}
   return true;
 }
 function matchQ(c){
@@ -549,6 +584,7 @@ function armed(btn,label){
 
 /* ---------- icons ---------- */
 const IC={
+  lulus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16 9.5"/></svg>',
   kes:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>',
   chase:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>',
   dash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
@@ -582,8 +618,9 @@ function render(){
   const u=USERS[me()];
   const lateN=db.cases.filter(inTabAny).reduce((n,c)=>n+lateOf(c).length,0);
   function inTabAny(c){return pref.tab==='semua'||c.pakar===pref.tab}
-  const cnt=t=>db.cases.filter(c=>(t==='semua'||c.pakar===t)&&(pref.screen!=='kes'||inMon(c))).length;
-  const showSeg=pref.screen==='kes'||pref.screen==='chase';
+  const cnt=t=>db.cases.filter(c=>(t==='semua'||c.pakar===t)&&(pref.screen!=='kes'||inMon(c))&&(pref.screen!=='lulus'||rqShow(c))).length;
+  const rqN=db.cases.filter(c=>inTab(c)&&isApproved(c)&&!isReq(c)).length;
+  const showSeg=['kes','lulus','chase'].includes(pref.screen);
   $('#app').innerHTML=`
   <header class="top"><div class="wrap">
     <div class="top-row">
@@ -599,14 +636,14 @@ function render(){
   </div></header>
   <main class="wrap" id="main"></main>
   <nav class="bnav" aria-label="Menu utama"><div class="wrap">
-    ${[['kes','Kes'],['chase','Chase bank'],['dash','Dashboard'],['kira','Kalkulator']].map(([k,l])=>`<button data-act="screen" data-s="${k}" ${pref.screen===k?'aria-current="page"':''}>${IC[k]}${l}${k==='chase'&&lateN?`<span class="badge">${lateN}</span>`:''}</button>`).join('')}
+    ${[['kes','Kes'],['lulus','Dah lulus'],['chase','Chase'],['dash','Dashboard'],['kira','Kalkulator']].map(([k,l])=>`<button data-act="screen" data-s="${k}" ${pref.screen===k?'aria-current="page"':''}>${IC[k]}${l}${k==='chase'&&lateN?`<span class="badge">${lateN}</span>`:k==='lulus'&&rqN?`<span class="badge g">${rqN}</span>`:''}</button>`).join('')}
   </div></nav>
   ${pref.screen==='kes'?'<button class="fab" data-act="new">+ Kes baru</button>':''}`;
   renderMain();
 }
 function renderMain(){
   const m=$('#main');if(!m)return;
-  ({kes:renderKes,chase:renderChase,dash:renderDash,kira:renderKira})[pref.screen](m);
+  ({kes:renderKes,lulus:renderLulus,chase:renderChase,dash:renderDash,kira:renderKira})[pref.screen](m);
 }
 function refreshBehind(){ // re-render list/badges behind the open sheet without touching it
   const y=window.scrollY,x=($('.chips')||{}).scrollLeft||0;render();window.scrollTo(0,y);if($('.chips'))$('.chips').scrollLeft=x;
@@ -614,7 +651,7 @@ function refreshBehind(){ // re-render list/badges behind the open sheet without
 
 /* ---------- KES ---------- */
 const AUTO=new Set(['belum','semak']); // cip disorok bila tiada kes
-const FILTERS=[['semua','Semua'],['pending','Dalam proses'],['lulus','Lulus'],['booked','Booked'],['tolak','Semua tolak'],['chase','Perlu chase'],['dca','DCA'],['rma','RMA'],['belum','Belum submit'],['semak','Semak status bank']];
+const FILTERS=[['semua','Semua'],['pending','Dalam proses'],['approved','Dah lulus'],['lulus','Lulus, belum booked'],['booked','Booked'],['tolak','Semua tolak'],['chase','Perlu chase'],['dca','DCA'],['rma','RMA'],['belum','Belum submit'],['semak','Semak status bank']];
 function renderKes(m){
   m.innerHTML=`${LIVE?'':'<p class="note">Prototaip guna <b>data contoh</b> yang disimpan dalam telefon ini sahaja. Update live antara Shah, Fendi dan Aishah aktif selepas sambung database.</p>'}
   ${monthBar(db.cases.filter(inTab))}
@@ -716,6 +753,124 @@ function tsv(){
   return lines.join('\n');
 }
 
+/* ---------- DAH LULUS & REQUEST KERETA ---------- */
+const WA_SHAH='60137258194', RQ_MAX=6;
+let rqView='belum', rqQ='';
+const rqPick=new Set(), rqBank={}; // kes dipilih; bank dipilih bila lebih satu bank lulus
+const rqShow=c=>isApproved(c)&&isReq(c)===(rqView==='dah');
+const rqList=()=>db.cases.filter(c=>inTab(c)&&rqShow(c)&&(!rqQ||(c.nama+' '+c.model+' '+(c.vso||'')+' '+okBanks(c).map(s=>s.bank).join(' ')).toLowerCase().includes(rqQ.toLowerCase().trim())))
+  .sort((a,b)=>rqDate(b).localeCompare(rqDate(a))||(b._created||'').localeCompare(a._created||''));
+const rqDate=c=>rqView==='dah'?reqLog(c).t:approvedDate(c);
+const bankOf=c=>{const b=okBanks(c).map(s=>s.bank);return b.length===1?b[0]:b.includes(rqBank[c.id])?rqBank[c.id]:''};
+const dcaText=c=>c.dca.on?(c.dca.lokasi||'Ya, lokasi belum diisi')+(c.dca.tarikh?' ('+fmtD(c.dca.tarikh)+')':''):'Tiada';
+const rmaText=c=>(c.rma.cawangan||'Ya, cawangan belum diisi')+(c.rma.tarikh?' ('+fmtD(c.rma.tarikh)+')':'');
+/* Tulisan WhatsApp = nama sahaja (senang dicari). Detail penuh ada dalam gambar. */
+const rqNames=cs=>cs.map(c=>c.nama.trim()).join('\n');
+function rqRows(c){return [['Model',c.model||'Belum diisi'],c.warna&&['Warna',c.warna],['VSO',c.vso||'Belum ada',1],['Bank lulus',bankOf(c),1],['DCA',dcaText(c),c.dca.on],
+  c.rma.on&&['RMA',rmaText(c),1],c.chassis&&['Chassis',c.chassis],['Pakar loan',cap(c.pakar)]].filter(Boolean)}
+function rqCanvas(cs){
+  const W=1080,P=48,F='"Plus Jakarta Sans",system-ui,Arial,sans-serif',LX=P+36,VX=P+300,VW=W-P-36-VX;
+  const cv=document.createElement('canvas'),x=cv.getContext('2d');
+  const wrap=(t,w,font)=>{x.font=font;const out=[];let ln='';String(t).split(/\s+/).forEach(k=>{let n=ln?ln+' '+k:k;
+    if(x.measureText(n).width<=w){ln=n;return} if(ln)out.push(ln);ln=k;while(x.measureText(ln).width>w){let m=ln.length;while(m>1&&x.measureText(ln.slice(0,m)).width>w)m--;out.push(ln.slice(0,m));ln=ln.slice(m)}});if(ln)out.push(ln);return out};
+  const fN='800 50px '+F,fL='600 32px '+F,fV='700 36px '+F,fB='800 40px '+F;
+  const cards=cs.map((c,i)=>{const nm=wrap((cs.length>1?(i+1)+'. ':'')+c.nama,W-2*P-72,fN),rows=rqRows(c).map(([l,v,b])=>({l,b,v:wrap(v,VW,b?fB:fV)}));
+    return {c,nm,rows,h:36+nm.length*60+20+rows.reduce((h,r)=>h+r.v.length*48+16,0)+26}});
+  const H=190+cards.reduce((h,k)=>h+k.h+28,0)+70;
+  cv.width=W;cv.height=H;
+  x.fillStyle='#F3F7FB';x.fillRect(0,0,W,H);
+  const g=x.createLinearGradient(0,0,W,0);g.addColorStop(0,'#00827A');g.addColorStop(1,'#0A6FB8');x.fillStyle=g;x.fillRect(0,0,W,160);
+  x.textBaseline='alphabetic';x.fillStyle='#fff';x.font='800 58px '+F;x.fillText('REQUEST KERETA',P,82);
+  x.font='600 32px '+F;x.fillText('TSM Loan Desk · '+fmtD(todayISO())+' · daripada '+cap(me()),P,130);
+  let y=190;
+  cards.forEach(({c,nm,rows,h})=>{
+    x.fillStyle='#fff';x.fillRect(P,y,W-2*P,h);x.strokeStyle='#D8E3EE';x.lineWidth=2;x.strokeRect(P,y,W-2*P,h);
+    x.fillStyle=c.pakar==='fendi'?'#1F5FD6':'#8A35C9';x.fillRect(P,y,12,h);
+    let t=y+36;x.fillStyle='#10233F';x.font=fN;nm.forEach(l=>{x.fillText(l,LX,t+44);t+=60});t+=20;
+    rows.forEach(r=>{x.fillStyle='#56677F';x.font=fL;x.fillText(r.l,LX,t+34);x.fillStyle=r.b?'#10233F':'#33465F';x.font=r.b?fB:fV;r.v.forEach(l=>{x.fillText(l,VX,t+36);t+=48});t+=16});
+    y+=h+28});
+  x.fillStyle='#56677F';x.font='600 28px '+F;x.fillText(cs.length+' customer',P,y+26);
+  return cv;
+}
+let rqCur=null;
+const touch=()=>matchMedia('(pointer:coarse)').matches;
+async function rqPreview(cs){
+  if(rqCur&&rqCur.url)URL.revokeObjectURL(rqCur.url);
+  const names=rqNames(cs);rqCur={ids:cs.map(c=>c.id),names};
+  openSheet('<div class="pb" style="padding-top:20px"><p class="muted">Menyediakan gambar…</p></div>');
+  const mine=rqCur;
+  try{
+    if(document.fonts&&document.fonts.load)await Promise.all(['600 32px','700 36px','800 50px'].map(f=>document.fonts.load(f+' "Plus Jakarta Sans"'))).catch(()=>{});
+    const blob=await new Promise((ok,no)=>rqCanvas(cs).toBlob(b=>b?ok(b):no(new Error('gambar kosong')),'image/png'));
+    if(rqCur!==mine||$('#sheet').hidden)return; // pengguna dah tutup
+    mine.file=new File([blob],'Request '+cs[0].nama.replace(/[^\w \-]/g,'').trim().slice(0,40)+'.png',{type:'image/png'});mine.url=URL.createObjectURL(blob);
+  }catch(e){closeSheet();toast('Gambar tak dapat dibuat. Cuba lagi.');return}
+  const share=touch()&&navigator.canShare&&navigator.canShare({files:[mine.file]});
+  const waLink=`https://wa.me/${WA_SHAH}?text=${encodeURIComponent(names)}`;
+  openSheet(`<div class="ph"><div class="t"><b>Request kereta · ${cs.length} kes</b></div><button class="x" data-act="close" aria-label="Tutup">✕</button></div>
+  <div class="pb stack" style="padding-top:14px">
+    ${share?`<button class="btn wa block" data-act="rqshare">Hantar ke WhatsApp</button>
+      <p class="muted" style="margin:0;font-size:13px">Pilih <b>WhatsApp</b>, kemudian pilih <b>Shah</b>. Kalau nama tak keluar bersama gambar, tampal sahaja dalam chat (nama disalin sendiri) atau <a href="${waLink}" target="_blank" rel="noopener" style="color:var(--accent);font-weight:700">hantar nama di sini</a>.</p>`
+    :`<button class="btn block" data-act="rqcopy">1. Salin gambar</button><a class="btn wa block" data-act="rqopen" href="${waLink}" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">2. Buka WhatsApp Shah, tampal gambar</a>
+      <p class="muted" style="margin:0;font-size:13px">Nama dah tertulis dalam chat. Tekan <b>Cmd + V</b> (Mac) atau <b>Ctrl + V</b> untuk tampal gambar, kemudian hantar.</p>`}
+    <div><h3 style="margin-top:0">Tulisan</h3><div class="card" style="white-space:pre-line;font-weight:700">${esc(names)}</div></div>
+    <div><h3 style="margin-top:0">Gambar</h3><img src="${mine.url}" alt="Gambar request kereta" style="width:100%;border:1px solid var(--line);border-radius:12px;display:block"></div>
+    <a class="btn block" href="${mine.url}" download="${esc(mine.file.name)}" style="text-align:center;text-decoration:none;color:inherit">Simpan gambar</a>
+  </div>`);
+}
+async function rqShare(){
+  const k=rqCur;if(!k||!k.file)return;
+  try{navigator.clipboard.writeText(k.names).catch(()=>{})}catch(e){}
+  try{await navigator.share({files:[k.file],text:k.names})}
+  catch(e){if(e&&e.name!=='AbortError')toast('Tak dapat buka WhatsApp. Simpan gambar dan hantar sendiri.');return}
+  rqAsk(k);
+}
+function rqAsk(k){pref.rqWait=k.ids;savePref();closeSheet();rqBar()}
+function renderLulus(m){
+  m.innerHTML=`<h2>Dah lulus</h2><p class="muted" style="margin:0 0 10px">Pilih customer, kemudian hantar request kereta ke WhatsApp Shah (gambar + nama).</p>
+  <div class="toolbar"><div class="vt" role="group" aria-label="Status request"><button data-act="rqview" data-v="belum">Belum request</button><button data-act="rqview" data-v="dah">Dah request</button></div>
+    <input class="search" id="rqQ" type="search" placeholder="Cari nama" value="${esc(rqQ)}" aria-label="Cari"></div>
+  <div id="rqList"></div><div id="rqBar"></div>`;
+  renderRq();
+}
+function renderRq(){
+  const L=$('#rqList');if(!L)return;
+  document.querySelectorAll('[data-act="rqview"]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===rqView));
+  const cs=rqList(), can=cs.filter(c=>okBanks(c).length);
+  [...rqPick].forEach(id=>{const c=byId(id);if(!c||!isApproved(c)||isReq(c)||!okBanks(c).length||!inTab(c))rqPick.delete(id)});
+  L.innerHTML=`<div class="res"><span><b>${cs.length} customer</b> · ${rqView==='dah'?'request':'lulus'} terbaru di atas</span>${rqView==='belum'&&can.length?'<button class="link" data-act="rqall" style="white-space:nowrap"></button>':''}</div>
+    ${cs.length?`<div class="list">${cs.map(rqCard).join('')}</div>`:`<div class="empty">${rqQ?'Tiada nama yang sepadan.':rqView==='dah'?'Belum ada request kereta dihantar.':'Tiada kes lulus yang menunggu request.'}</div>`}`;
+  rqBar();
+}
+function rqCard(c){
+  const [o,oc]=overall(c),ob=okBanks(c),on=rqPick.has(c.id),l=reqLog(c),dah=rqView==='dah';
+  const body=`<span><span class="ct"><span class="tag ${c.pakar}">${cap(c.pakar)}</span><span class="pill st-${oc}">${o}</span></span>
+    <span class="cn" style="display:block">${esc(c.nama)}</span><span class="cs"><b style="color:var(--fg)">${esc(c.model||'Model belum diisi')}</b>${c.warna?' · '+swatch(c.warna).replace('margin-right:6px','margin-right:3px')+esc(c.warna):''}</span></span>`;
+  return `<div class="rq ${c.pakar}${on?' on':''}" data-id="${c.id}">
+    ${dah?body:`<label class="ck"><input type="checkbox" data-rq="${c.id}" ${on?'checked':''} ${ob.length?'':'disabled'} aria-label="Pilih ${esc(c.nama)}">${body}</label>`}
+    <dl><dt>VSO</dt><dd class="${c.vso?'':'no'}">${esc(c.vso)||'Belum ada'}</dd>
+      <dt>Bank</dt><dd>${ob.length>1&&!dah?`<select class="in" data-rqbank="${c.id}" aria-label="Bank yang dipakai">${'<option value="">Pilih bank yang dipakai</option>'+ob.map(s=>`<option ${s.bank===rqBank[c.id]?'selected':''}>${esc(s.bank)}</option>`).join('')}</select>`
+        :ob.length?esc(ob.map(s=>s.bank).join(', ')):'<span class="late">Tiada bank ditanda Lulus</span>'}</dd>
+      <dt>DCA</dt><dd class="${c.dca.on?'':'no'}">${esc(dcaText(c))}</dd>${c.rma.on?`<dt>RMA</dt><dd>${esc(rmaText(c))}</dd>`:''}</dl>
+    <div class="ft"><span>${dah?`Request ${fmtStamp(l.t)} · ${cap(l.who)}`:`Lulus ${fmtD(approvedDate(c))}`}</span><span class="row" style="gap:14px">${dah?`<button class="link danger" data-act="rqundo" data-id="${c.id}">Batal request</button>`:''}<button class="link" data-act="open" data-id="${c.id}">${ob.length?'Buka kes':'Tanda bank lulus'}</button></span></div>
+  </div>`;
+}
+const rqSel=()=>rqList().filter(c=>rqPick.has(c.id)).concat(db.cases.filter(c=>rqPick.has(c.id)&&!rqList().includes(c)));
+function rqBar(){
+  const B=$('#rqBar');if(!B)return;
+  const all=document.querySelector('[data-act="rqall"]');
+  if(all){const ids=[...document.querySelectorAll('[data-rq]:not(:disabled)')].map(x=>x.dataset.rq);all.textContent=ids.length&&ids.every(id=>rqPick.has(id))?'Kosongkan pilihan':'Pilih semua'}
+  const wait=(pref.rqWait||[]).map(byId).filter(c=>c&&!isReq(c));
+  if(wait.length){B.innerHTML=`<div class="rqbar"><div class="wrap"><span class="t">Dah tekan hantar dalam WhatsApp untuk ${wait.length} kes?</span><button class="btn" data-act="rqno">Belum</button><button class="btn primary" data-act="rqyes">Ya, dah hantar</button></div></div>`;return}
+  const cs=rqSel();
+  if(rqView!=='belum'||!cs.length){B.innerHTML='';return}
+  const need=cs.filter(c=>!bankOf(c)), over=cs.length>RQ_MAX;
+  const why=over?`Pilih paling banyak ${RQ_MAX} kes untuk satu mesej.`:need.length?`Pilih bank untuk ${esc(need[0].nama)}${need.length>1?' dan '+(need.length-1)+' lagi':''}.`:'';
+  B.innerHTML=`<div class="rqbar"><div class="wrap"><span class="t">${cs.length} kes dipilih${why?` · <span class="late">${why}</span>`:''}</span><button class="btn" data-act="rqmark">Tanda dah request</button>
+    ${why?'<button class="btn wa" disabled>WhatsApp Shah</button>':`<button class="btn wa" data-act="rqsend">WhatsApp Shah</button>`}</div></div>`;
+}
+function rqDone(cs,msg){cs.forEach(c=>{addLog(c,msg);rqPick.delete(c.id)});pref.rqWait=null;savePref();save();refreshBehind()}
+
 /* ---------- CHASE ---------- */
 function renderChase(m){
   const groups=(pref.tab==='semua'?PAKAR:[pref.tab]).map(p=>{
@@ -750,11 +905,11 @@ const GROUPS=[['booked','Booked','VSO dah diisi','var(--book)'],['lulus','Lulus,
   ['pending','Tunggu jawapan bank','sekurang-kurangnya satu bank belum jawab','#E39A1B'],['tolak','Semua bank tolak','perlu bank lain atau tutup kes','var(--bad)'],['belum','Belum submit','belum hantar ke mana-mana bank','#8A99AC']];
 function teamCard(p,list){
   const n=f=>list.filter(c=>matchStatus(c,f)).length,T=list.length;
-  const ok=n('booked')+n('lulus'),ans=ok+n('tolak'),late=list.filter(c=>lateOf(c).length),lateN=late.reduce((k,c)=>k+lateOf(c).length,0);
+  const ok=n('approved'),late=list.filter(c=>lateOf(c).length),lateN=late.reduce((k,c)=>k+lateOf(c).length,0);
   const ln=(f,l,d,col)=>{const k=n(f);return `<button class="ln num" data-act="dashgo" data-p="${p}" data-f="${f}" ${k?'':'disabled'}><span class="v">${k}</span><span class="l">${l}<small>${d}</small></span><span class="go">›</span>${col&&k?`<i style="width:${k/T*100}%;background:${col}"></i>`:''}</button>`};
   return `<div class="pc ${p}"><div class="hd"><span class="av ${p}">${USERS[p].init}</span>${cap(p)}</div>
     <p class="tot num"><b>${T}</b>customer</p>
-    ${ans?`<div class="ans num">${ans} customer dah ada jawapan: ${ok} lulus, ${n('tolak')} ditolak</div>`:'<div class="ans no">Belum ada customer yang dapat jawapan bank</div>'}
+    <button class="okbox num" data-act="dashgo" data-p="${p}" data-f="approved" ${ok?'':'disabled'}><b>${ok}</b><span>dah lulus<small>${n('booked')} booked + ${n('lulus')} belum booked</small></span><span class="go">›</span></button>
     ${GROUPS.filter(g=>g[0]!=='belum'||n('belum')).map(g=>ln(...g)).join('')}
     <div class="act"><h4>Perlu tindakan</h4>
       ${ln('chase','Perlu chase bank',`${lateN} bank belum jawab lebih ${CHASE_DAYS} hari`)}
@@ -957,7 +1112,17 @@ document.addEventListener('click',e=>{
   if(a==='toggleuser')return; // handled on change
   switch(a){
     case 'pick':login(b.dataset.u);break;
-    case 'tab':pref.tab=b.dataset.t;savePref();render();window.scrollTo(0,0);break;
+    case 'tab':rqPick.clear();pref.tab=b.dataset.t;savePref();render();window.scrollTo(0,0);break;
+    case 'rqview':rqView=b.dataset.v;rqPick.clear();render();window.scrollTo(0,0);break;
+    case 'rqall':{const ids=[...document.querySelectorAll('[data-rq]:not(:disabled)')].map(x=>x.dataset.rq);const on=!ids.every(id=>rqPick.has(id));ids.forEach(id=>on?rqPick.add(id):rqPick.delete(id));renderRq();break;}
+    case 'rqsend':rqPreview(rqSel());break;
+    case 'rqshare':rqShare();break;
+    case 'rqcopy':{const k=rqCur;try{navigator.clipboard.write([new ClipboardItem({'image/png':k.file})]).then(()=>{toast('Gambar disalin');b.textContent='1. Gambar dah disalin ✓'},()=>toast('Tak dapat salin. Guna Simpan gambar.'))}catch(err){toast('Tak dapat salin. Guna Simpan gambar.')}break;}
+    case 'rqopen':{const k=rqCur;setTimeout(()=>rqAsk(k),300);break;}
+    case 'rqyes':{const cs=(pref.rqWait||[]).map(byId).filter(c=>c&&!isReq(c));rqDone(cs,'Request kereta: WhatsApp ke Shah');toast(cs.length+' kes ditanda dah request');break;}
+    case 'rqno':pref.rqWait=null;savePref();rqBar();break;
+    case 'rqmark':{const cs=rqSel();if(armed(b,'Tekan lagi: tanda '+cs.length)){rqDone(cs,'Request kereta: ditanda dah request');toast(cs.length+' kes ditanda dah request')}break;}
+    case 'rqundo':{const c=byId(b.dataset.id);if(armed(b,'Tekan lagi untuk batal')){addLog(c,'Request kereta dibatalkan');save();refreshBehind();toast('Dipindah balik ke Belum request')}break;}
     case 'dashgo':pref.tab=b.dataset.p;pref.filter=b.dataset.f;pref.screen='kes';model='';q='';savePref();render();window.scrollTo(0,0);break;
     case 'bulan':bulan=b.dataset.b===monNow()?null:b.dataset.b;render();window.scrollTo(0,0);break;
     case 'semuabulan':bulan='semua';render();break;
@@ -973,7 +1138,7 @@ document.addEventListener('click',e=>{
     case 'new':renderForm(null);break;
     case 'edit':renderForm(b.dataset.id);break;
     case 'menu':renderMenu();break;
-    case 'logout':pref.me=null;model='';q='';bulan=null;savePref();closeSheet();
+    case 'logout':pref.me=null;model='';q='';bulan=null;rqQ='';rqPick.clear();pref.rqWait=null;savePref();closeSheet();
       if(LIVE){if(chan){sb.removeChannel(chan);chan=null}db.cases=[];sb.auth.signOut().finally(()=>renderLogin())}else render();break;
     case 'reset':if(armed(b,'Tekan sekali lagi untuk reset')){db=demo();save();closeSheet();render();toast('Data contoh di-reset')}break;
     case 'addrow':$('#newSubs').insertAdjacentHTML('beforeend',nsubRow());break;
@@ -1025,6 +1190,7 @@ document.addEventListener('submit',e=>{
 });
 document.addEventListener('input',e=>{
   if(e.target.id==='q'){q=e.target.value;renderList()}
+  if(e.target.id==='rqQ'){rqQ=e.target.value;renderRq()}
   if(['kHarga','kDep','kKadar'].includes(e.target.id))calc();
   if(e.target.id==='fModel'){const w=$('#fWarna');if(w){const cur=w.value;const f=famOf(e.target.value);if(w.dataset.fam!==f){w.dataset.fam=f;w.innerHTML=warnaOpts(e.target.value,f&&!WARNA[f].includes(cur)?'':cur)}}}
   if(e.target.classList.contains('bad'))e.target.classList.remove('bad');
@@ -1032,6 +1198,8 @@ document.addEventListener('input',e=>{
 document.addEventListener('change',e=>{
   const t=e.target;
   if(t.id==='kTempoh'){calc();return}
+  if(t.dataset.rq){t.checked?rqPick.add(t.dataset.rq):rqPick.delete(t.dataset.rq);t.closest('.rq').classList.toggle('on',t.checked);rqBar();return}
+  if(t.dataset.rqbank){rqBank[t.dataset.rqbank]=t.value;rqBar();return}
   if(t.id==='fDca'){$('#dcaBox').hidden=!t.checked;return}
   if(t.id==='fRma'){$('#rmaBox').hidden=!t.checked;return}
   if(t.dataset.act==='toggleuser'){const p=t.dataset.u;db.users[p].aktif=t.checked;api.setActive(p,t.checked);save();toast(cap(p)+(t.checked?' diaktifkan':' dimatikan. Dia tak boleh log masuk.'));renderMenu();return}
