@@ -95,6 +95,7 @@ h3{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.09em;
 .chips{display:flex;gap:6px;overflow-x:auto;padding:10px 0 4px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:none;border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:6px 12px;font-size:13px;font-weight:600;color:var(--muted)}
+.chip[hidden]{display:none}
 .chip[aria-pressed="true"]{border-color:var(--accent);color:#fff;background:var(--accent)}
 
 /* bulan */
@@ -251,21 +252,25 @@ details[open] summary{margin-bottom:8px}
 .pc{border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:12px;min-width:0}
 .pc .hd{display:flex;align-items:center;gap:8px;font-weight:800;margin-bottom:10px}
 .pc.fendi .hd{color:var(--fendi)} .pc.aishah .hd{color:var(--aishah)}
-.big{font-size:32px;font-weight:800;letter-spacing:-.02em;line-height:1}
-.big small{display:block;margin-top:4px;font-size:12px;font-weight:600;color:var(--muted);letter-spacing:0}
-.meter{height:8px;border-radius:99px;background:var(--surface-2);overflow:hidden;margin:8px 0 12px}
-.meter i{display:block;height:100%;border-radius:99px}
-.pc.fendi .meter i{background:var(--fendi)} .pc.aishah .meter i{background:var(--aishah)}
-.mini{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;font-size:13px}
-@media (min-width:640px){.mini{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px}}
-.mini div{display:flex;justify-content:space-between;gap:6px}
-.mini span{color:var(--muted)}
+.duo{align-items:start}
+@media (max-width:639px){.duo{grid-template-columns:minmax(0,1fr)}}
+.tot{font-size:15px;font-weight:700;margin:0 0 8px}
+.tot b{font-size:30px;font-weight:800;letter-spacing:-.02em;margin-right:4px}
+.ln{display:grid;grid-template-columns:36px minmax(0,1fr) 14px;gap:4px 10px;align-items:center;width:100%;text-align:left;border:0;background:none;padding:8px 0;border-top:1px solid var(--line);color:var(--fg)}
+.ln .v{font-size:20px;font-weight:800;text-align:right}
+.ln .l{font-size:14px;font-weight:700}
+.ln .l small{display:block;font-weight:500;font-size:12px;color:var(--muted)}
+.ln .go{color:var(--muted);font-weight:700}
+.ln i{grid-column:2;display:block;height:8px;border-radius:0 4px 4px 0;min-width:2px}
+.ln[disabled]{cursor:default}.ln[disabled] .go{visibility:hidden}.ln[disabled] .v,.ln[disabled] .l{color:var(--muted)}
+.ans{border-radius:10px;background:var(--ok-soft);color:var(--ok);padding:10px 12px;font-size:14px;font-weight:700;margin:6px 0 10px}
+.ans.no{background:var(--surface-2);color:var(--muted)}
+.act{margin-top:10px;padding-top:2px}
+.act h4{margin:0 0 4px;font-size:13px;color:var(--fg)}
 .bt{width:100%;border-collapse:collapse;font-size:13px;min-width:0}
 .bt th,.bt td{padding:8px 6px;border-bottom:1px solid var(--line)}
 .bt th{background:none;position:static}
 .bt td:not(:first-child),.bt th:not(:first-child){text-align:right}
-.bar{display:flex;align-items:center;gap:6px;justify-content:flex-end}
-.bar i{display:block;height:6px;border-radius:99px;background:var(--ok)}
 .card{border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:12px;overflow-x:auto}
 td.case-cell,td.pk{white-space:nowrap}
 
@@ -479,9 +484,12 @@ const byId=id=>db.cases.find(c=>c.id===id);
 /* ---------- derived ---------- */
 function firstSubmit(c){return c.subs.map(s=>s.submit).filter(Boolean).sort()[0]||''}
 function subDays(s){if(!s.submit)return null;const end=PENDING.has(s.status)?todayISO():(s.statusDate||todayISO());return Math.max(0,diff(s.submit,end))}
-const isLate=s=>PENDING.has(s.status)&&subDays(s)>CHASE_DAYS;
+const isBooked=c=>!!(c.vso||'').trim();
+/* Kes Booked dah selesai: bank lain yang belum jawab tak perlu dikejar */
+const isLate=(c,s)=>!isBooked(c)&&PENDING.has(s.status)&&subDays(s)>CHASE_DAYS;
+const lateOf=c=>c.subs.filter(s=>isLate(c,s));
 function overall(c){
-  if((c.vso||'').trim())return ['Booked','book'];
+  if(isBooked(c))return ['Booked','book'];
   if(!c.subs.length)return ['Belum submit','none'];
   if(c.subs.some(s=>s.status==='Lulus'))return ['Lulus','ok'];
   if(c.subs.some(s=>PENDING.has(s.status)))return ['Dalam proses','wait'];
@@ -515,7 +523,8 @@ function inTab(c){return pref.tab==='semua'||c.pakar===pref.tab}
 function matchStatus(c,f){
   const o=overall(c)[0];
   switch(f){case 'pending':return o==='Dalam proses';case 'lulus':return o==='Lulus';case 'booked':return o==='Booked';case 'tolak':return o==='Semua tolak';
-    case 'dca':return c.dca.on;case 'rma':return c.rma.on;case 'chase':return c.subs.some(isLate)}
+    case 'dca':return c.dca.on;case 'rma':return c.rma.on;case 'belum':return o==='Belum submit';
+    case 'semak':return isBooked(c)&&!c.subs.some(s=>s.status==='Lulus');case 'chase':return lateOf(c).length>0}
   return true;
 }
 function matchQ(c){
@@ -571,7 +580,7 @@ function login(uidv){
 function render(){
   if(!me()){renderLogin();return}
   const u=USERS[me()];
-  const lateN=db.cases.filter(inTabAny).reduce((n,c)=>n+c.subs.filter(isLate).length,0);
+  const lateN=db.cases.filter(inTabAny).reduce((n,c)=>n+lateOf(c).length,0);
   function inTabAny(c){return pref.tab==='semua'||c.pakar===pref.tab}
   const cnt=t=>db.cases.filter(c=>(t==='semua'||c.pakar===t)&&(pref.screen!=='kes'||inMon(c))).length;
   const showSeg=pref.screen==='kes'||pref.screen==='chase';
@@ -604,7 +613,8 @@ function refreshBehind(){ // re-render list/badges behind the open sheet without
 }
 
 /* ---------- KES ---------- */
-const FILTERS=[['semua','Semua'],['pending','Dalam proses'],['lulus','Lulus'],['booked','Booked'],['tolak','Semua tolak'],['chase','Perlu chase'],['dca','DCA'],['rma','RMA']];
+const AUTO=new Set(['belum','semak']); // cip disorok bila tiada kes
+const FILTERS=[['semua','Semua'],['pending','Dalam proses'],['lulus','Lulus'],['booked','Booked'],['tolak','Semua tolak'],['chase','Perlu chase'],['dca','DCA'],['rma','RMA'],['belum','Belum submit'],['semak','Semak status bank']];
 function renderKes(m){
   m.innerHTML=`${LIVE?'':'<p class="note">Prototaip guna <b>data contoh</b> yang disimpan dalam telefon ini sahaja. Update live antara Shah, Fendi dan Aishah aktif selepas sambung database.</p>'}
   ${monthBar(db.cases.filter(inTab))}
@@ -627,7 +637,8 @@ function updateFacets(n){
     b.querySelector('.k').textContent=k;const e=b.querySelector('.p');e.textContent=p+' proses';e.classList.toggle('z',!p);
     b.classList.toggle('zero',!k);b.setAttribute('aria-pressed',m===model);
     b.hidden=(m==='Lain-lain'||m==='Aruz')&&m!==model&&!db.cases.some(c=>fam(c)===m)});
-  document.querySelectorAll('.chip[data-f]').forEach(b=>{b.querySelector('.n').textContent=base.filter(c=>matchModel(c,model)&&matchStatus(c,b.dataset.f)).length;
+  document.querySelectorAll('.chip[data-f]').forEach(b=>{const n=base.filter(c=>matchModel(c,model)&&matchStatus(c,b.dataset.f)).length;b.querySelector('.n').textContent=n;
+    b.hidden=AUTO.has(b.dataset.f)&&!n&&pref.filter!==b.dataset.f;
     b.setAttribute('aria-pressed',b.dataset.f===pref.filter)});
   const r=$('#res');if(!r)return;
   const on=model||pref.filter!=='semua'||q;
@@ -656,7 +667,7 @@ function renderList(){
   const days=[];cs.forEach(c=>{const d=sortDate(c),g=days[days.length-1];if(g&&g.d===d)g.cs.push(c);else days.push({d,cs:[c]})});
   L.innerHTML=days.map(g=>`<div class="day">${dayLabel(g.d)}<span class="n">${g.cs.length} customer</span></div><div class="list">${g.cs.map(caseCard).join('')}</div>`).join('');
 }
-function caseCard(c){const [o,oc]=overall(c);const late=c.subs.filter(isLate).length;return `
+function caseCard(c){const [o,oc]=overall(c);const late=lateOf(c).length;return `
     <button class="case ${c.pakar}" data-act="open" data-id="${c.id}">
       <span class="cb">
         <span class="ct"><span class="tag ${c.pakar}">${cap(c.pakar)}</span><span class="pill st-${oc}">${o}</span></span>
@@ -693,7 +704,7 @@ function renderTable(L,cs){
     return `<tr class="${i===0?'first ':''}r-${c.pakar}">${caseCells}
       <td class="nowrap"><b>${esc(s.bank)}</b></td><td class="nowrap num">${fmtD(s.submit)}</td>
       <td><span class="pill st-${cc}">${ic} ${s.status}</span></td><td class="nowrap num">${fmtD(s.statusDate)}</td>
-      <td class="num ${isLate(s)?'late':''}">${dd??'–'}</td><td>${esc(s.remark)||'–'}</td></tr>`;
+      <td class="num ${isLate(c,s)?'late':''}">${dd??'–'}</td><td>${esc(s.remark)||'–'}</td></tr>`;
   }).join('')}</tbody></table></div>`;
 }
 function tsv(){
@@ -708,11 +719,11 @@ function tsv(){
 /* ---------- CHASE ---------- */
 function renderChase(m){
   const groups=(pref.tab==='semua'?PAKAR:[pref.tab]).map(p=>{
-    const items=[];db.cases.filter(c=>c.pakar===p).forEach(c=>c.subs.filter(isLate).forEach(s=>items.push({c,s})));
+    const items=[];db.cases.filter(c=>c.pakar===p).forEach(c=>lateOf(c).forEach(s=>items.push({c,s})));
     items.sort((a,b)=>subDays(b.s)-subDays(a.s));return {p,items};
   });
   const total=groups.reduce((n,g)=>n+g.items.length,0);
-  m.innerHTML=`<h2>Kena chase bank</h2><p class="muted" style="margin:0">Submission yang belum ada keputusan lebih ${CHASE_DAYS} hari selepas tarikh submit. ${total?`<b style="color:var(--fg)">${total} perlu tindakan.</b>`:''}</p>
+  m.innerHTML=`<h2>Kena chase bank</h2><p class="muted" style="margin:0">Submission yang belum ada keputusan lebih ${CHASE_DAYS} hari selepas tarikh submit. Kes Booked tidak dikira. ${total?`<b style="color:var(--fg)">${total} perlu tindakan.</b>`:''}</p>
   ${groups.map(g=>`<div class="grp"><span class="dot ${g.p}"></span>${cap(g.p)}<span class="c">${g.items.length} perlu chase</span></div>
     ${g.items.length?g.items.map(({c,s})=>{const [cc,ic]=ST[s.status];return `<button class="ch" data-act="open" data-id="${c.id}">
       <span class="d num">${subDays(s)}<small>hari</small></span>
@@ -723,33 +734,32 @@ function renderChase(m){
 /* ---------- DASHBOARD ---------- */
 function renderDash(m){
   const cs=db.cases.filter(inMon);
-  const stat=list=>{
-    const lulus=list.filter(c=>c.subs.some(s=>s.status==='Lulus')).length;
-    const tolak=list.filter(c=>c.subs.length&&c.subs.every(s=>s.status==='Tolak')).length;
-    const pend=list.filter(c=>overall(c)[0]==='Dalam proses').length;
-    const subs=list.reduce((n,c)=>n+c.subs.length,0);
-    const late=list.reduce((n,c)=>n+c.subs.filter(isLate).length,0);
-    const rate=(lulus+tolak)?Math.round(lulus/(lulus+tolak)*100):null;
-    return {kes:list.length,lulus,tolak,pend,subs,late,rate,booked:list.filter(c=>(c.vso||'').trim()).length,dca:list.filter(c=>c.dca.on).length,rma:list.filter(c=>c.rma.on).length};
-  };
   const bank={};cs.forEach(c=>c.subs.forEach(s=>{const b=bank[s.bank]||(bank[s.bank]={n:0,ok:0,bad:0,p:0});b.n++;if(s.status==='Lulus')b.ok++;else if(s.status==='Tolak')b.bad++;else b.p++}));
   const banks=Object.entries(bank).sort((a,b)=>b[1].n-a[1].n);
   m.innerHTML=`${monthBar(db.cases)}<h2>Prestasi team</h2>
-  <p class="muted" style="margin:0 0 12px">${monSel()==='semua'?'Semua kes dalam rekod':'Kes dengan tarikh submit loan dalam '+monName(monSel())}${LIVE?'':' · data contoh'}</p>
-  <div class="duo">${PAKAR.map(p=>{const s=stat(cs.filter(c=>c.pakar===p));return `<div class="pc ${p}">
-    <div class="hd"><span class="av ${p}">${USERS[p].init}</span>${cap(p)}</div>
-    <div class="big num">${s.rate===null?'–':s.rate+'%'} <small>kadar lulus</small></div>
-    <div class="meter"><i style="width:${s.rate||0}%"></i></div>
-    <div class="mini num"><div><span>Kes</span><b>${s.kes}</b></div><div><span>Submission</span><b>${s.subs}</b></div>
-      <div><span>Lulus</span><b style="color:var(--ok)">${s.lulus}</b></div><div><span>Booked</span><b style="color:var(--book)">${s.booked}</b></div><div><span>Semua tolak</span><b style="color:var(--bad)">${s.tolak}</b></div>
-      <div><span>Dalam proses</span><b>${s.pend}</b></div><div><span>Perlu chase</span><b class="${s.late?'late':''}">${s.late}</b></div>
-      <div><span>DCA</span><b>${s.dca}</b></div><div><span>RMA</span><b>${s.rma}</b></div></div></div>`}).join('')}</div>
-  <h3>Prestasi bank</h3>
-  ${banks.length?`<div class="card"><table class="bt num"><thead><tr><th>Bank</th><th>Hantar</th><th>Lulus</th><th>Tolak</th><th>Kadar</th></tr></thead><tbody>
-  ${banks.map(([b,v])=>{const r=(v.ok+v.bad)?Math.round(v.ok/(v.ok+v.bad)*100):null;return `<tr><td><b>${esc(b)}</b></td><td>${v.n}</td><td>${v.ok}</td><td>${v.bad}</td>
-    <td><span class="bar">${r===null?'–':`<i style="width:${Math.max(4,r*.3)}px"></i>${r}%`}</span></td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">Tiada submission dalam tempoh ini.</div>'}
-  <p class="muted" style="font-size:12px">Kadar lulus = lulus ÷ (lulus + tolak). Kes yang masih dalam proses tidak dikira.</p>`;
+  <p class="muted" style="margin:0 0 12px">${monSel()==='semua'?'Semua kes dalam rekod':'Customer yang submit loan dalam '+monName(monSel())}. Tekan mana-mana angka untuk tengok nama.${LIVE?'':' · data contoh'}</p>
+  <div class="duo">${PAKAR.map(p=>teamCard(p,cs.filter(c=>c.pakar===p))).join('')}</div>
+  <h3>Jawapan bank</h3>
+  ${banks.length?`<div class="card"><table class="bt num"><thead><tr><th>Bank</th><th>Hantar</th><th>Lulus</th><th>Tolak</th><th>Tunggu</th></tr></thead><tbody>
+  ${banks.map(([b,v])=>`<tr><td><b>${esc(b)}</b></td><td><b>${v.n}</b></td><td style="color:var(--ok)">${v.ok}</td><td style="color:var(--bad)">${v.bad}</td><td style="color:var(--wait)">${v.p}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Tiada submission dalam tempoh ini.</div>'}
+  <p class="muted" style="font-size:12px">Hantar = Lulus + Tolak + Tunggu jawapan. Seorang customer boleh dihantar ke beberapa bank, jadi jumlah di sini lebih besar daripada bilangan customer.</p>`;
   showMonth();
+}
+/* Setiap customer masuk SATU kumpulan sahaja, jadi semua baris bila dicampur = jumlah customer */
+const GROUPS=[['booked','Booked','VSO dah diisi','var(--book)'],['lulus','Lulus, belum booked','bank dah lulus, VSO belum diisi','#3BAA6B'],
+  ['pending','Tunggu jawapan bank','sekurang-kurangnya satu bank belum jawab','#E39A1B'],['tolak','Semua bank tolak','perlu bank lain atau tutup kes','var(--bad)'],['belum','Belum submit','belum hantar ke mana-mana bank','#8A99AC']];
+function teamCard(p,list){
+  const n=f=>list.filter(c=>matchStatus(c,f)).length,T=list.length;
+  const ok=n('booked')+n('lulus'),ans=ok+n('tolak'),late=list.filter(c=>lateOf(c).length),lateN=late.reduce((k,c)=>k+lateOf(c).length,0);
+  const ln=(f,l,d,col)=>{const k=n(f);return `<button class="ln num" data-act="dashgo" data-p="${p}" data-f="${f}" ${k?'':'disabled'}><span class="v">${k}</span><span class="l">${l}<small>${d}</small></span><span class="go">›</span>${col&&k?`<i style="width:${k/T*100}%;background:${col}"></i>`:''}</button>`};
+  return `<div class="pc ${p}"><div class="hd"><span class="av ${p}">${USERS[p].init}</span>${cap(p)}</div>
+    <p class="tot num"><b>${T}</b>customer</p>
+    ${ans?`<div class="ans num">${ans} customer dah ada jawapan: ${ok} lulus, ${n('tolak')} ditolak</div>`:'<div class="ans no">Belum ada customer yang dapat jawapan bank</div>'}
+    ${GROUPS.filter(g=>g[0]!=='belum'||n('belum')).map(g=>ln(...g)).join('')}
+    <div class="act"><h4>Perlu tindakan</h4>
+      ${ln('chase','Perlu chase bank',`${lateN} bank belum jawab lebih ${CHASE_DAYS} hari`)}
+      ${n('semak')?ln('semak','Semak status bank','dah Booked, tapi tiada bank ditanda Lulus'):''}
+      ${ln('dca','DCA','hantar luar Selangor')}${ln('rma','RMA','collect cawangan lain')}</div></div>`;
 }
 
 /* ---------- KALKULATOR ---------- */
@@ -779,8 +789,8 @@ function closeSheet(){const s=$('#sheet');s.hidden=true;s.innerHTML='';openId=nu
 const opts=(arr,v,ph)=>(ph?`<option value="">${ph}</option>`:'')+arr.map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join('');
 
 /* detail */
-function subBlock(s){
-  const [c,i]=ST[s.status],d=subDays(s),late=isLate(s),id=s.id;
+function subBlock(k,s){
+  const [c,i]=ST[s.status],d=subDays(s),late=isLate(k,s),id=s.id;
   const mth=(+s.amaun&&+s.tempoh)?((+s.amaun)*(1+(+s.kadar||0)/100*(+s.tempoh)))/((+s.tempoh)*12):null;
   return `<div class="sub ${late?'is-late':''}" data-sub="${id}" id="sub-${id}">
     <div class="sub-h"><b>${esc(s.bank)}</b><span class="row" style="gap:8px"><span class="num ${late?'late':'muted'}" style="font-size:13px" id="days-${id}">${d??'–'} hari${late?' · chase':''}</span><span class="pill st-${c}" id="pill-${id}">${i} ${s.status}</span></span></div>
@@ -825,7 +835,7 @@ function renderDetail(id){
       <button class="btn ghost" data-act="move" data-id="${c.id}">Pindah ke ${cap(other)}</button></div>
 
     <h3>Submission bank (${c.subs.length})</h3>
-    <div id="subs">${c.subs.map(subBlock).join('')||'<div class="empty">Belum ada submission. Tekan Tambah bank.</div>'}</div>
+    <div id="subs">${c.subs.map(s=>subBlock(c,s)).join('')||'<div class="empty">Belum ada submission. Tekan Tambah bank.</div>'}</div>
     <button class="btn block" data-act="addsub" data-id="${c.id}">+ Tambah bank</button>
 
     <h3>Log aktiviti</h3>
@@ -834,7 +844,7 @@ function renderDetail(id){
   </div>`);
 }
 function refreshSub(c,s){
-  const [cc,i]=ST[s.status],late=isLate(s),d=subDays(s);
+  const [cc,i]=ST[s.status],late=isLate(c,s),d=subDays(s);
   const p=$('#pill-'+s.id);if(p){p.className='pill st-'+cc;p.textContent=i+' '+s.status}
   const dd=$('#days-'+s.id);if(dd){dd.className='num '+(late?'late':'muted');dd.textContent=(d??'–')+' hari'+(late?' · chase':'')}
   const box=$('#sub-'+s.id);if(box){box.classList.toggle('is-late',late);box.querySelector('.sub-h b').textContent=s.bank}
@@ -948,6 +958,7 @@ document.addEventListener('click',e=>{
   switch(a){
     case 'pick':login(b.dataset.u);break;
     case 'tab':pref.tab=b.dataset.t;savePref();render();window.scrollTo(0,0);break;
+    case 'dashgo':pref.tab=b.dataset.p;pref.filter=b.dataset.f;pref.screen='kes';model='';q='';savePref();render();window.scrollTo(0,0);break;
     case 'bulan':bulan=b.dataset.b===monNow()?null:b.dataset.b;render();window.scrollTo(0,0);break;
     case 'semuabulan':bulan='semua';render();break;
     case 'carry':bulan='lama';model='';q='';pref.filter='pending';savePref();render();window.scrollTo(0,0);break;
