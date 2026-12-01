@@ -279,6 +279,10 @@ details[open] summary{margin-bottom:8px}
 .rq dl{display:grid;grid-template-columns:58px minmax(0,1fr);gap:2px 8px;margin:6px 0 0;font-size:14px}
 .rq dt{color:var(--muted)} .rq dd{margin:0;font-weight:700;overflow-wrap:anywhere}
 .rq dd.no{color:var(--muted);font-weight:500}
+.ticks{display:flex;gap:8px;flex-wrap:wrap}
+.tk{display:inline-flex;align-items:center;gap:6px;border:1px solid #F0B9B4;background:var(--bad-soft);color:var(--bad);border-radius:10px;padding:9px 12px;min-height:42px;font-size:14px;font-weight:700}
+.tk[aria-pressed="true"],.tk[data-on="true"]{border-color:#9FD5B1;background:var(--ok-soft);color:var(--ok)}
+.tk.fix{border-style:dashed}
 .rq .ft{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
 #rqList{padding-bottom:120px}
 .rqbar{position:fixed;left:0;right:0;bottom:calc(58px + env(safe-area-inset-bottom,0px));z-index:15;background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(16,35,63,.12);padding:10px 0}
@@ -342,7 +346,7 @@ const WARNA={
   Traz:['XL3 Electric Blue 2-Tone','XL2 Glittering Silver 2-Tone','S43 Granite Grey','W09 Ivory White','S28 Glittering Silver'],
   Ativa:['XJ2 2-Tone Pearl Delima Red','XJ3 2-Tone Pearl Diamond White','Pearl Delima Red','W25 Pearl Diamond White','B89 Coral Blue','S43 Granite Grey','S28 Glittering Silver'],
   Myvi:['S28 Glittering Silver','S43 Granite Grey','W09 Ivory White','R76 Cranberry Red','B88 Electric Blue']};
-const famOf=m=>Object.keys(WARNA).find(k=>(m||'').toLowerCase().includes(k.toLowerCase()))||'';
+const famOf=m=>Object.keys(WARNA).find(k=>namaModel(m).toLowerCase().includes(k.toLowerCase()))||'';
 function swatch(w){const t=(w||'').toLowerCase();
   const col=/black/.test(t)?'#1c1c1e':/brown/.test(t)?'#6b4a32':/cranberry/.test(t)?'#8e1b2e':/delima|garnet/.test(t)?'#9b1c24':/red/.test(t)?'#c8202a':
     /ocean/.test(t)?'#1f4f8a':/electric/.test(t)?'#1f5fd1':/coral|blue/.test(t)?'#3a86c8':/grey/.test(t)?'#5e6268':/silver/.test(t)?'#c4c7cc':/white/.test(t)?'#f6f4ee':'#ddd';
@@ -353,7 +357,35 @@ function warnaOpts(model,cur){const f=famOf(model);
   const known=Object.values(WARNA).flat().includes(cur);
   return `<option value="">${f?'Pilih warna '+f:'Pilih warna'}</option>${cur&&!known?`<option value="${esc(cur)}" selected>${esc(cur)}</option>`:''}`+
     (f?grp(f):Object.keys(WARNA).map(k=>`<optgroup label="${k}">${grp(k)}</optgroup>`).join(''));}
-const MODELS=['Axia 1.0 G','Axia 1.0 X','Axia 1.0 SE','Axia 1.0 AV','Bezza 1.0 G','Bezza 1.3 X','Bezza 1.3 AV','Myvi 1.3 G','Myvi 1.5 H','Myvi 1.5 AV','Ativa 1.0 X','Ativa 1.0 H','Ativa 1.0 AV','Alza H','Alza AV','Aruz X','Aruz AV','Traz'];
+/* Kod model (senarai Shah, sama dengan VSO Pantas). Kod kosong = belum disahkan Shah. */
+const KOD=[['CG1GZ','Axia','Axia 1.0 G'],['CG1XZ','Axia','Axia 1.0 X'],['CG1SZ','Axia','Axia 1.0 SE'],['CG1VZ','Axia','Axia 1.0 AV'],
+  ['','Bezza','Bezza 1.0 G'],['AQ3XZ1','Bezza','Bezza 1.3 X'],['AQ3VZ1','Bezza','Bezza 1.3 AV'],
+  ['BD3GZ1','Myvi','Myvi 1.3 G (tanpa ASA)'],['BD3GZ','Myvi','Myvi 1.3 G ASA'],['BD5XZ','Myvi','Myvi 1.5 X'],['BD5HZ','Myvi','Myvi 1.5 H'],['BD5VZ','Myvi','Myvi 1.5 AV'],
+  ['U1XZ','Ativa','Ativa 1.0 X'],['U1HZ','Ativa','Ativa 1.0 H'],['U1VZ','Ativa','Ativa 1.0 AV'],
+  ['BP5XZ','Alza','Alza X'],['BP5HZ','Alza','Alza H'],['BP5VZ','Alza','Alza AV'],['Y5XZ','Traz','Traz X'],['Y5HZ','Traz','Traz H'],['','Aruz','Aruz X'],['','Aruz','Aruz AV']];
+const MODELS=KOD.map(k=>k[2]);
+/* Cari varian dari teks model. Kalau tak cukup jelas, pulang null: jangan teka, kod salah = kereta salah. */
+function varian(text){
+  const t=String(text||'').toUpperCase(),toks=t.split(/[^A-Z0-9.]+/).filter(Boolean);
+  const byKod=KOD.filter(k=>k[0]&&toks.includes(k[0]));if(byKod.length)return byKod.length===1?byKod[0]:null;
+  const fams=[...new Set(KOD.map(k=>k[1]))].filter(f=>t.includes(f.toUpperCase()));if(fams.length!==1)return null;
+  const f=fams[0],rest=t.replace(f.toUpperCase(),' ');
+  const eng=[...new Set((rest.match(/1[.,]\d/g)||[]).map(x=>x.replace(',','.')))];if(eng.length>1)return null;
+  const kata=rest.replace(/1[.,]\d\s*L?\b/g,' ').replace(/1[.,]\d/g,' ').split(/[^A-Z0-9]+/).filter(Boolean);
+  const alias={ADVANCE:'AV',ADV:'AV',HIGH:'H',STANDARD:'',PREMIUM:''},VAR=['G','X','SE','H','AV'];
+  const v=[...new Set(kata.map(k=>k in alias?alias[k]:k).filter(k=>VAR.includes(k)))];if(v.length!==1)return null;
+  const asa=/\bASA\b/.test(t)?(/(TANPA|NO|X|W\/O|WITHOUT)\s*\(?ASA/.test(t)?'tanpa':'ada'):'';
+  const c=KOD.filter(k=>{if(k[1]!==f)return false;const n=k[2].replace(f,'').replace(/\(.*\)|ASA/g,'').trim().split(/\s+/);
+    if(n[n.length-1]!==v[0])return false;const e=(k[2].match(/1\.\d/)||[{Alza:'1.5',Traz:'1.5',Aruz:'1.5'}[f]])[0]||{Alza:'1.5',Traz:'1.5',Aruz:'1.5'}[f];
+    return !eng.length||eng[0]===e});
+  if(f==='Myvi'&&v[0]==='G'){const m=c.filter(k=>asa==='ada'?k[0]==='BD3GZ':asa==='tanpa'?k[0]==='BD3GZ1':false);return m.length===1?m[0]:null}
+  return c.length===1?c[0]:null;
+}
+const kodOf=m=>(varian(m)||[''])[0];
+const namaModel=m=>(varian(m)||[])[2]||String(m||'').trim();
+/* Sebab kod tiada: model belum jelas (team boleh betulkan) atau kod memang belum ada */
+const kodNota=m=>{const v=varian(m);return v?(v[0]?'':'Kod model '+v[2]+' belum ada dalam sistem'):!m?'Model belum diisi':/myvi/i.test(m)&&/\bg\b/i.test(m)?'Pilih: ada ASA atau tanpa ASA':'Varian belum jelas, betulkan model'};
+const warnaKod=w=>{const m=String(w||'').match(/^([A-Z]{1,2}\d{1,2})\s+(.+)$/);return m?m[1]+' · '+m[2]:w||''};
 const CHASE_DAYS=3;
 
 /* ---------- helpers ---------- */
@@ -441,6 +473,7 @@ function caseToRow(c){return {id:c.id,pakar:c.pakar,nama:c.nama,tel:nul(c.tel),m
 function subFromRow(r){return {id:r.id,bank:r.bank,submit:r.submit,status:r.status,statusDate:r.status_date||'',remark:r.remark||'',amaun:r.amaun??'',tempoh:r.tempoh??'',kadar:r.kadar??'',_created:r.created_at}}
 function subToRow(cid,s){const t=num(s.tempoh);return {id:s.id,case_id:cid,bank:s.bank,submit:s.submit,status:s.status,status_date:nul(s.statusDate),remark:nul(s.remark),amaun:num(s.amaun),tempoh:t==null?null:Math.round(t),kadar:num(s.kadar)}}
 async function run(p){if(!LIVE)return true;try{const {error}=await p;if(error)throw error;return true}catch(e){toast('Gagal simpan: '+(e.message||e)+'. Cuba lagi.');reloadSoon(0);return false}}
+let logQ=Promise.resolve();
 const api={
   async createCase(c){if(!LIVE)return;
     if(!await run(sb.from('cases').insert(caseToRow(c))))return;
@@ -451,7 +484,7 @@ const api={
   upsertSub:(c,s)=>LIVE&&run(sb.from('submissions').upsert(subToRow(c.id,s))),
   deleteSub:id=>LIVE&&run(sb.from('submissions').delete().eq('id',id)),
   deleteCase:id=>LIVE&&run(sb.from('cases').delete().eq('id',id)),
-  log:(cid,msg)=>LIVE&&run(sb.from('activity_log').insert({case_id:cid,who_key:me(),msg})),
+  log(cid,msg){if(!LIVE)return;const who_key=me();logQ=logQ.then(()=>run(sb.from('activity_log').insert({case_id:cid,who_key,msg})))},
   setActive:(k,v)=>LIVE&&run(sb.from('profiles').update({aktif:v}).eq('pakar_key',k))
 };
 let myId=null, liveOk=false;
@@ -479,7 +512,12 @@ async function loadAll(){
   return true;
 }
 let reloadT;
-function reloadSoon(ms){clearTimeout(reloadT);reloadT=setTimeout(async()=>{if(!LIVE||!me())return;if(await loadAll())afterReload()},ms==null?400:ms)}
+function reloadSoon(ms){clearTimeout(reloadT);reloadT=setTimeout(async()=>{
+  if(!LIVE||!me())return;
+  let k,ok; // tunggu simpanan siap; kalau ada tanda baru semasa memuat, muat sekali lagi
+  do{k=logQ;await k;ok=await loadAll()}while(ok&&k!==logQ);
+  if(ok)afterReload();
+},ms==null?400:ms)}
 function afterReload(){
   const ae=document.activeElement, panel=document.querySelector('#sheet .panel');
   const typing=ae&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName);
@@ -534,9 +572,11 @@ const approvedDate=c=>okBanks(c).map(s=>s.statusDate||s.submit).sort()[0]||booke
 /* Status request kereta disimpan dalam sejarah kes (tiada lajur baru): entri terkini yang dikira */
 const reqLog=c=>c.log.find(l=>l.msg.startsWith('Request kereta'));
 const isReq=c=>{const l=reqLog(c);return !!l&&!l.msg.includes('dibatalkan')};
+const TICK={lou:'Upload LOU',uf:'UFirst'};
+const tickOn=(c,k)=>{const l=c.log.find(x=>x.msg.startsWith(TICK[k]+': '));return !!l&&l.msg.endsWith(': siap')};
 const sortDate=c=>pref.filter==='booked'?bookedDate(c):keyDate(c);
 const FAM=['Axia','Bezza','Myvi','Ativa','Alza','Traz','Aruz'];
-const fam=c=>FAM.find(k=>(c.model||'').toLowerCase().includes(k.toLowerCase()))||'Lain-lain';
+const fam=c=>FAM.find(k=>namaModel(c.model).toLowerCase().includes(k.toLowerCase()))||'Lain-lain';
 const HARI=['Ahad','Isnin','Selasa','Rabu','Khamis','Jumaat','Sabtu'], BLN=['Jan','Feb','Mac','Apr','Mei','Jun','Jul','Ogos','Sep','Okt','Nov','Dis'];
 function dayLabel(d){if(!d)return 'Tiada tarikh';const x=parse(d),n=diff(d,todayISO());const t=x.getDate()+' '+BLN[x.getMonth()]+' '+x.getFullYear();
   return n===0?'Hari ini, '+t:n===1?'Semalam, '+t:HARI[x.getDay()]+', '+t}
@@ -581,9 +621,9 @@ const ejaMemo=new WeakMap();
 function ejaKes(c){
   const key=[c.nama,c.model,c.warna,c.vso,c.chassis,c.tel,c.subs.map(s=>s.bank).join()].join('|'),m=ejaMemo.get(c);
   if(m&&m.key===key)return m;
-  const nama=pecah(c.nama).map(eja).filter(Boolean),lain=pecah([c.model,c.warna,c.vso,c.chassis,...c.subs.map(s=>s.bank)].join(' ')).map(eja).filter(Boolean);
+  const nama=pecah(c.nama).map(eja).filter(Boolean),lain=pecah([c.model,kodOf(c.model),c.warna,c.vso,c.chassis,...c.subs.map(s=>s.bank)].join(' ')).map(eja).filter(Boolean);
   const semua=pecah([c.nama,c.model,c.warna,c.vso,c.chassis,...c.subs.map(s=>s.bank)].join(' ')).map(asal).filter(Boolean);
-  const n={key,words:[...nama,...nama.flatMap(belakang),...lain],mentah:semua,nama,namaMentah:pecah(c.nama).map(asal),kod:[c.tel,c.vso,c.chassis,c.warna,c.model].map(x=>String(x||'').toLowerCase().replace(/[^a-z0-9]/g,''))};
+  const n={key,words:[...nama,...nama.flatMap(belakang),...lain],mentah:semua,nama,namaMentah:pecah(c.nama).map(asal),kod:[c.tel,c.vso,c.chassis,c.warna,c.model,kodOf(c.model)].map(x=>String(x||'').toLowerCase().replace(/[^a-z0-9]/g,''))};
   ejaMemo.set(c,n);return n;
 }
 const sambung=(ws,t)=>ws.some((_,i)=>ws.slice(i).join('').startsWith(t)); // "nuraina" = "Nur Aina"
@@ -749,18 +789,19 @@ function renderList(){
   const days=[];cs.forEach(c=>{const d=sortDate(c),g=days[days.length-1];if(g&&g.d===d)g.cs.push(c);else days.push({d,cs:[c]})});
   L.innerHTML=days.map(g=>`<div class="day">${dayLabel(g.d)}<span class="n">${g.cs.length} customer</span></div><div class="list">${g.cs.map(caseCard).join('')}</div>`).join('');
 }
+const modelTxt=c=>(kodOf(c.model)?`<span class="mono">${kodOf(c.model)}</span> · `:'')+esc(namaModel(c.model)||'Model belum diisi');
 function caseCard(c){const [o,oc]=overall(c);const late=lateOf(c).length;return `
     <button class="case ${c.pakar}" data-act="open" data-id="${c.id}">
       <span class="cb">
         <span class="ct"><span class="tag ${c.pakar}">${cap(c.pakar)}</span><span class="pill st-${oc}">${o}</span></span>
         <span class="cn">${esc(c.nama)}</span>
-        <span class="cs"><b style="color:var(--fg)">${esc(c.model||'Model belum diisi')}</b>${c.warna?' · '+swatch(c.warna).replace('margin-right:6px','margin-right:3px')+esc(c.warna.split(' ')[0]):''}${c.vso?` · VSO <span class="mono">${esc(c.vso)}</span>`:''}</span>
+        <span class="cs"><b style="color:var(--fg)">${modelTxt(c)}</b>${c.warna?' · '+swatch(c.warna).replace('margin-right:6px','margin-right:3px')+esc(c.warna.split(' ')[0]):''}${c.vso?` · VSO <span class="mono">${esc(c.vso)}</span>`:''}</span>
         ${flags(c)}
         <span class="banks">${c.subs.map(bankPill).join('')||'<span class="pill st-none">Belum submit bank</span>'}</span>
         ${late?`<span class="cs late">${late} submission perlu chase</span>`:''}
       </span>
     </button>`}
-const COLS=['Pakar','Nama','Telefon','Model','Kod Warna','VSO Number','Chassis Number','DCA','RMA','Bank','Tarikh Submit','Status Loan','Tarikh Status','Hari','Remark'];
+const COLS=['Pakar','Nama','Telefon','Kod Model','Model','Kod Warna','VSO Number','Chassis Number','DCA','RMA','Bank','Tarikh Submit','Status Loan','Tarikh Status','Hari','Remark'];
 function rowsFor(cs){
   const out=[];
   cs.forEach(c=>{const subs=c.subs.length?c.subs:[null];subs.forEach((s,i)=>out.push({c,s,i,n:subs.length}))});
@@ -775,6 +816,7 @@ function renderTable(L,cs){
     const caseCells=i===0?`<td rowspan="${n}" class="pk">${cap(c.pakar)}</td>
       <td rowspan="${n}" class="case-cell" data-act="open" data-id="${c.id}">${esc(c.nama)}</td>
       <td rowspan="${n}" class="nowrap">${esc(c.tel)}</td>
+      <td rowspan="${n}" class="mono">${kodOf(c.model)||'–'}</td>
       <td rowspan="${n}" class="nowrap">${esc(c.model)}</td>
       <td rowspan="${n}" class="nowrap">${c.warna?swatch(c.warna)+esc(c.warna):'–'}</td>
       <td rowspan="${n}" class="mono">${esc(c.vso)||'–'}</td>
@@ -793,7 +835,7 @@ function tsv(){
   const rows=rowsFor(visible());
   const clean=v=>String(v??'').replace(/[\t\n]/g,' ');
   const lines=[COLS.join('\t')];
-  rows.forEach(({c,s})=>lines.push([cap(c.pakar),c.nama,c.tel,c.model,c.warna,c.vso,c.chassis,c.dca.on?'Ya - '+c.dca.lokasi:'Tidak',c.rma.on?'Ya - '+c.rma.cawangan:'Tidak',
+  rows.forEach(({c,s})=>lines.push([cap(c.pakar),c.nama,c.tel,kodOf(c.model),c.model,c.warna,c.vso,c.chassis,c.dca.on?'Ya - '+c.dca.lokasi:'Tidak',c.rma.on?'Ya - '+c.rma.cawangan:'Tidak',
     s?s.bank:'',s?fmtD(s.submit):'',s?s.status:'Belum submit',s?fmtD(s.statusDate):'',s?subDays(s):'',s?s.remark:''].map(clean).join('\t')));
   return lines.join('\n');
 }
@@ -810,9 +852,10 @@ const rqDate=c=>rqView==='dah'?reqLog(c).t:approvedDate(c);
 const bankOf=c=>{const b=okBanks(c).map(s=>s.bank);return b.length===1?b[0]:b.includes(rqBank[c.id])?rqBank[c.id]:''};
 const dcaText=c=>c.dca.on?(c.dca.lokasi||'Ya, lokasi belum diisi')+(c.dca.tarikh?' ('+fmtD(c.dca.tarikh)+')':''):'Tiada';
 const rmaText=c=>(c.rma.cawangan||'Ya, cawangan belum diisi')+(c.rma.tarikh?' ('+fmtD(c.rma.tarikh)+')':'');
-/* Tulisan WhatsApp = nama sahaja (senang dicari). Detail penuh ada dalam gambar. */
-const rqNames=cs=>cs.map(c=>c.nama.trim()).join('\n');
-function rqRows(c){return [['Model',c.model||'Belum diisi'],c.warna&&['Warna',c.warna],['VSO',c.vso||'Belum ada',1],['Bank lulus',bankOf(c),1],['DCA',dcaText(c),c.dca.on],
+/* Tulisan WhatsApp = nama (senang dicari) + tanda siap. Detail kereta ada dalam gambar. */
+const tanda=on=>on?'✅':'❌';
+const rqNames=cs=>cs.map(c=>[c.nama.trim(),`Upload LOU ${tanda(tickOn(c,'lou'))}`,`UFirst ${tanda(tickOn(c,'uf'))}`,`DCA ${tanda(c.dca.on)}${c.dca.on&&c.dca.lokasi?' '+c.dca.lokasi.trim():''}`].join('\n')).join('\n\n');
+function rqRows(c){return [['Model',(kodOf(c.model)?kodOf(c.model)+' · ':'')+(namaModel(c.model)||'Belum diisi'),1],!kodOf(c.model)&&['Kod model',varian(c.model)?'Belum ada':'SEMAK: '+kodNota(c.model)],['Warna',warnaKod(c.warna)||'Belum pilih',!!c.warna],['VSO',c.vso||'Belum ada',1],['Bank lulus',bankOf(c),1],['DCA',dcaText(c),c.dca.on],
   c.rma.on&&['RMA',rmaText(c),1],c.chassis&&['Chassis',c.chassis],['Pakar loan',cap(c.pakar)]].filter(Boolean)}
 function rqCanvas(cs){
   const W=1080,P=48,F='"Plus Jakarta Sans",system-ui,Arial,sans-serif',LX=P+36,VX=P+300,VW=W-P-36-VX;
@@ -856,9 +899,9 @@ async function rqPreview(cs){
   openSheet(`<div class="ph"><div class="t"><b>Request kereta · ${cs.length} kes</b></div><button class="x" data-act="close" aria-label="Tutup">✕</button></div>
   <div class="pb stack" style="padding-top:14px">
     ${share?`<button class="btn wa block" data-act="rqshare">Hantar ke WhatsApp</button>
-      <p class="muted" style="margin:0;font-size:13px">Pilih <b>WhatsApp</b>, kemudian pilih <b>Shah</b>. Kalau nama tak keluar bersama gambar, tampal sahaja dalam chat (nama disalin sendiri) atau <a href="${waLink}" target="_blank" rel="noopener" style="color:var(--accent);font-weight:700">hantar nama di sini</a>.</p>`
+      <p class="muted" style="margin:0;font-size:13px">Pilih <b>WhatsApp</b>, kemudian pilih <b>Shah</b>. Kalau tulisan tak keluar bersama gambar, tampal sahaja dalam chat (tulisan disalin sendiri) atau <a href="${waLink}" target="_blank" rel="noopener" style="color:var(--accent);font-weight:700">hantar tulisan di sini</a>.</p>`
     :`<button class="btn block" data-act="rqcopy">1. Salin gambar</button><a class="btn wa block" data-act="rqopen" href="${waLink}" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">2. Buka WhatsApp Shah, tampal gambar</a>
-      <p class="muted" style="margin:0;font-size:13px">Nama dah tertulis dalam chat. Tekan <b>Cmd + V</b> (Mac) atau <b>Ctrl + V</b> untuk tampal gambar, kemudian hantar.</p>`}
+      <p class="muted" style="margin:0;font-size:13px">Tulisan dah ada dalam chat. Tekan <b>Cmd + V</b> (Mac) atau <b>Ctrl + V</b> untuk tampal gambar, kemudian hantar.</p>`}
     <div><h3 style="margin-top:0">Tulisan</h3><div class="card" style="white-space:pre-line;font-weight:700">${esc(names)}</div></div>
     <div><h3 style="margin-top:0">Gambar</h3><img src="${mine.url}" alt="Gambar request kereta" style="width:100%;border:1px solid var(--line);border-radius:12px;display:block"></div>
     <a class="btn block" href="${mine.url}" download="${esc(mine.file.name)}" style="text-align:center;text-decoration:none;color:inherit">Simpan gambar</a>
@@ -873,7 +916,7 @@ async function rqShare(){
 }
 function rqAsk(k){pref.rqWait=k.ids;savePref();closeSheet();rqBar()}
 function renderLulus(m){
-  m.innerHTML=`<h2>Dah lulus</h2><p class="muted" style="margin:0 0 10px">Pilih customer, kemudian hantar request kereta ke WhatsApp Shah (gambar + nama).</p>
+  m.innerHTML=`<h2>Dah lulus</h2><p class="muted" style="margin:0 0 10px">Tanda <b>Upload LOU</b> dan <b>UFirst</b> bila dah siap. Kemudian pilih customer dan hantar ke WhatsApp Shah.</p>
   <div class="toolbar"><div class="vt" role="group" aria-label="Status request"><button data-act="rqview" data-v="belum">Belum request</button><button data-act="rqview" data-v="dah">Dah request</button></div>
     <input class="search" id="rqQ" type="search" placeholder="Cari nama" value="${esc(rqQ)}" aria-label="Cari"></div>
   <div id="rqList"></div><div id="rqBar"></div>`;
@@ -892,13 +935,14 @@ function renderRq(){
 function rqCard(c){
   const [o,oc]=overall(c),ob=okBanks(c),on=rqPick.has(c.id),l=reqLog(c),dah=rqView==='dah';
   const body=`<span><span class="ct"><span class="tag ${c.pakar}">${cap(c.pakar)}</span><span class="pill st-${oc}">${o}</span></span>
-    <span class="cn" style="display:block">${esc(c.nama)}</span><span class="cs"><b style="color:var(--fg)">${esc(c.model||'Model belum diisi')}</b>${c.warna?' · '+swatch(c.warna).replace('margin-right:6px','margin-right:3px')+esc(c.warna):''}</span></span>`;
+    <span class="cn" style="display:block">${esc(c.nama)}</span><span class="cs"><b style="color:var(--fg)">${modelTxt(c)}</b>${c.warna?' · '+swatch(c.warna).replace('margin-right:6px','margin-right:3px')+esc(warnaKod(c.warna)):''}</span>${kodOf(c.model)?'':`<span class="cs late">${esc(kodNota(c.model))}</span>`}</span>`;
   return `<div class="rq ${c.pakar}${on?' on':''}" data-id="${c.id}">
     ${dah?body:`<label class="ck"><input type="checkbox" data-rq="${c.id}" ${on?'checked':''} ${ob.length?'':'disabled'} aria-label="Pilih ${esc(c.nama)}">${body}</label>`}
     <dl><dt>VSO</dt><dd class="${c.vso?'':'no'}">${esc(c.vso)||'Belum ada'}</dd>
       <dt>Bank</dt><dd>${ob.length>1&&!dah?`<select class="in" data-rqbank="${c.id}" aria-label="Bank yang dipakai">${'<option value="">Pilih bank yang dipakai</option>'+ob.map(s=>`<option ${s.bank===rqBank[c.id]?'selected':''}>${esc(s.bank)}</option>`).join('')}</select>`
         :ob.length?esc(ob.map(s=>s.bank).join(', ')):'<span class="late">Tiada bank ditanda Lulus</span>'}</dd>
       <dt>DCA</dt><dd class="${c.dca.on?'':'no'}">${esc(dcaText(c))}</dd>${c.rma.on?`<dt>RMA</dt><dd>${esc(rmaText(c))}</dd>`:''}</dl>
+    <div class="ticks">${Object.keys(TICK).map(k=>{const t=tickOn(c,k);return `<button class="tk" data-act="rqtick" data-k="${k}" data-id="${c.id}" aria-pressed="${t}"><span aria-hidden="true">${t?'✓':'✕'}</span>${TICK[k]}</button>`}).join('')}<span class="tk fix" data-on="${c.dca.on}"><span aria-hidden="true">${c.dca.on?'✓':'✕'}</span>DCA</span></div>
     <div class="ft"><span>${dah?`Request ${fmtStamp(l.t)} · ${cap(l.who)}`:`Lulus ${fmtD(approvedDate(c))}`}</span><span class="row" style="gap:14px">${dah?`<button class="link danger" data-act="rqundo" data-id="${c.id}">Batal request</button>`:''}<button class="link" data-act="open" data-id="${c.id}">${ob.length?'Buka kes':'Tanda bank lulus'}</button></span></div>
   </div>`;
 }
@@ -1023,7 +1067,7 @@ function renderDetail(id){
     <h3>Maklumat kes</h3>
     <dl class="kv" style="margin:0">
       <div><dt>Telefon</dt><dd>${esc(c.tel)||'–'}${wa?` · <a href="${wa}" target="_blank" rel="noopener" style="color:var(--ok)">WhatsApp</a>`:''}</dd></div>
-      <div><dt>Model</dt><dd>${esc(c.model)||'–'}</dd></div>
+      <div><dt>Model</dt><dd>${modelTxt(c)}${kodOf(c.model)?'':`<br><span class="late" style="font-size:13px">${esc(kodNota(c.model))}</span>`}</dd></div>
       <div class="full"><dt>Kod warna</dt><dd>${c.warna?swatch(c.warna)+'<b>'+esc(c.warna.split(' ')[0])+'</b> '+esc(c.warna.split(' ').slice(1).join(' ')):'–'}</dd></div>
       <div><dt>Harga OTR</dt><dd class="num">${rm(c.harga)}</dd></div>
       <div><dt>Deposit</dt><dd class="num">${rm(c.deposit)}</dd></div>
@@ -1064,6 +1108,7 @@ function nsubRow(){const id=uid();return `<div class="nsub" data-n="${id}">
   <label class="f" for="n-${id}-status">Status loan<select class="in" id="n-${id}-status" data-n="status">${opts(STATUSES,'Dihantar')}</select></label>
   <label class="f" for="n-${id}-remark">Remark<input class="in" type="text" id="n-${id}-remark" data-n="remark"></label></div>
   <div><button type="button" class="link danger" data-act="rmrow">Buang baris ini</button></div></div>`}
+const kodHint=m=>!m?'':kodOf(m)?`Kod model: <span class="mono" style="color:var(--ok)">${kodOf(m)}</span> · ${esc(namaModel(m))}`:`<span class="late">${esc(kodNota(m))}</span>`;
 function renderForm(id){
   const c=id?byId(id):null;
   const pk=c?c.pakar:(me()==='shah'?'':me());
@@ -1078,14 +1123,15 @@ function renderForm(id){
     <label class="f" for="fNama">Nama pelanggan <span class="req">*</span><input class="in" id="fNama" value="${v('nama')}" autocomplete="off"></label>
     <div class="g2">
       <label class="f" for="fTel">Telefon<input class="in" id="fTel" type="tel" inputmode="tel" value="${v('tel')}" placeholder="012-345 6789"></label>
-      <label class="f" for="fModel">Model<input class="in" id="fModel" list="models" value="${v('model')}" placeholder="Bezza 1.3 AV"></label>
+      <label class="f" for="fModel">Model<input class="in" id="fModel" list="models" value="${v('model')}" placeholder="Pilih, atau taip CG1XZ" autocomplete="off"></label>
+      <p class="muted" id="fKod" style="grid-column:1/-1;margin:-4px 0 0;font-size:13px;font-weight:700">${kodHint(c?c.model:'')}</p>
       <label class="f" for="fWarna" style="grid-column:1/-1">Kod warna<select class="in" id="fWarna">${warnaOpts(c?c.model:'',c?c.warna:'')}</select></label>
       <label class="f" for="fHarga">Harga OTR (RM)<input class="in num" id="fHarga" type="number" inputmode="decimal" value="${v('harga')}"></label>
       <label class="f" for="fDep">Deposit (RM)<input class="in num" id="fDep" type="number" inputmode="decimal" value="${v('deposit')}"></label>
       <label class="f" for="fChassis">Chassis number<input class="in mono" id="fChassis" value="${v('chassis')}" autocapitalize="characters" autocomplete="off" style="font-size:16px"></label>
       <label class="f" for="fVso">VSO number <small class="muted" style="font-weight:500">(isi = kes Booked)</small><input class="in mono" id="fVso" value="${v('vso')}" autocapitalize="characters" autocomplete="off" style="font-size:16px"></label>
     </div>
-    <datalist id="models">${MODELS.map(x=>`<option value="${x}">`).join('')}</datalist>
+    <datalist id="models">${KOD.map(k=>`<option value="${k[2]}">${k[0]||'kod belum ada'}</option>`).join('')}</datalist>
     <label class="tog" for="fDca"><input type="checkbox" id="fDca" ${c&&c.dca.on?'checked':''}><span>DCA<small>Kereta kena hantar ke luar Selangor</small></span></label>
     <div class="g2" id="dcaBox" ${c&&c.dca.on?'':'hidden'}>
       <label class="f" for="fDcaLok">Negeri / lokasi hantar<input class="in" id="fDcaLok" value="${c?esc(c.dca.lokasi):''}" placeholder="Johor Bahru, Johor"></label>
@@ -1109,7 +1155,7 @@ function submitForm(){
   const nama=$('#fNama').value.trim();
   if(!pk)return err('Pilih pakar loan: Fendi atau Aishah.');
   if(!nama){$('#fNama').classList.add('bad');return err('Isi nama pelanggan.')}
-  const data={pakar:pk,nama,tel:$('#fTel').value.trim(),model:$('#fModel').value.trim(),harga:$('#fHarga').value,deposit:$('#fDep').value,
+  const data={pakar:pk,nama,tel:$('#fTel').value.trim(),model:namaModel($('#fModel').value),harga:$('#fHarga').value,deposit:$('#fDep').value,
     chassis:$('#fChassis').value.trim().toUpperCase(),vso:$('#fVso').value.trim().toUpperCase(),warna:$('#fWarna').value,
     dca:{on:$('#fDca').checked,lokasi:$('#fDcaLok').value.trim(),tarikh:$('#fDcaT').value},
     rma:{on:$('#fRma').checked,cawangan:$('#fRmaCaw').value.trim(),tarikh:$('#fRmaT').value}};
@@ -1161,6 +1207,7 @@ document.addEventListener('click',e=>{
     case 'pick':login(b.dataset.u);break;
     case 'tab':rqPick.clear();pref.tab=b.dataset.t;savePref();render();window.scrollTo(0,0);break;
     case 'rqother':{const h=rqHidden();const ini=h.filter(rqShow).length;pref.tab='semua';if(!ini)rqView=rqView==='dah'?'belum':'dah';rqPick.clear();savePref();render();break;}
+    case 'rqtick':{const c=byId(b.dataset.id),k=b.dataset.k,on=!tickOn(c,k);addLog(c,TICK[k]+': '+(on?'siap':'belum'));save();renderRq();const n=document.querySelector(`[data-act="rqtick"][data-k="${k}"][data-id="${c.id}"]`);if(n)n.focus({preventScroll:true});break;}
     case 'rqview':rqView=b.dataset.v;rqPick.clear();render();window.scrollTo(0,0);break;
     case 'rqall':{const ids=[...document.querySelectorAll('[data-rq]:not(:disabled)')].map(x=>x.dataset.rq);const on=!ids.every(id=>rqPick.has(id));ids.forEach(id=>on?rqPick.add(id):rqPick.delete(id));renderRq();break;}
     case 'rqsend':rqPreview(rqSel());break;
@@ -1240,7 +1287,7 @@ document.addEventListener('input',e=>{
   if(e.target.id==='q'){setQ(e.target.value);renderList()}
   if(e.target.id==='rqQ'){rqQ=e.target.value;renderRq()}
   if(['kHarga','kDep','kKadar'].includes(e.target.id))calc();
-  if(e.target.id==='fModel'){const w=$('#fWarna');if(w){const cur=w.value;const f=famOf(e.target.value);if(w.dataset.fam!==f){w.dataset.fam=f;w.innerHTML=warnaOpts(e.target.value,f&&!WARNA[f].includes(cur)?'':cur)}}}
+  if(e.target.id==='fModel'){const h=$('#fKod');if(h)h.innerHTML=kodHint(e.target.value);const w=$('#fWarna');if(w){const cur=w.value;const f=famOf(e.target.value);if(w.dataset.fam!==f){w.dataset.fam=f;w.innerHTML=warnaOpts(e.target.value,f&&!WARNA[f].includes(cur)?'':cur)}}}
   if(e.target.classList.contains('bad'))e.target.classList.remove('bad');
 });
 document.addEventListener('change',e=>{
