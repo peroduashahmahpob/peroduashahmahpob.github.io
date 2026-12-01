@@ -35,6 +35,14 @@
   .opt:has(>label input:checked)>label{background:var(--soft)}
   .opt .in{display:none;padding:12px 12px 4px}
   .opt:has(>label input:checked) .in{display:block}
+  .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .seg label{border:1px solid var(--line);border-radius:12px;padding:11px 12px;cursor:pointer;display:flex;gap:8px;font-weight:600;font-size:14px}
+  .seg input{margin:2px 0 0;flex:none}
+  .seg small{display:block;font-weight:400;color:var(--muted);font-size:12px;margin-top:2px}
+  .seg label:has(input:checked){border-color:var(--accent);background:var(--soft)}
+  .row:has(>[hidden]){grid-template-columns:minmax(0,1fr)}
+  .empty{color:var(--muted);font-size:15px;margin:24px 0}
+  button:disabled{opacity:.45;cursor:default}
   .must{font-size:13px;color:var(--muted);margin:0 0 8px}
   [hidden]{display:none!important}
   .actions{display:flex;gap:8px;position:sticky;bottom:0;background:var(--panel);padding:10px 0;z-index:2}
@@ -52,7 +60,7 @@
   @page{size:A4 portrait;margin:0}
   @media print{
     html,body{background:#fff}
-    .panel,.preview h2{display:none!important}
+    .panel,.preview h2,.empty{display:none!important}
     .app{display:block;padding:0}
     .page{margin:0;width:210mm;height:296.8mm;overflow:hidden;break-after:page;break-inside:avoid}
     .page:last-child{break-after:auto}
@@ -65,6 +73,13 @@
 <form class="panel" id="f" autocomplete="off" onsubmit="return false">
   <h1>Borang Booking</h1>
   <p class="sub">Isi sekali. Semua borang terisi sendiri, cetak satu set terus.</p>
+
+  <fieldset id="modeFs"><legend>Nak buat apa?</legend>
+    <div class="seg">
+      <label><input type="radio" name="mode" value="set" checked><span>Booking baru<small>Set penuh, borang wajib keluar</small></span></label>
+      <label><input type="radio" name="mode" value="only"><span>Borang tertentu sahaja<small>Borang wajib tak keluar</small></span></label>
+    </div>
+  </fieldset>
 
   <fieldset><legend>Jenis</legend>
     <div class="chips">
@@ -79,7 +94,8 @@
   </fieldset>
 
   <fieldset><legend>Booking</legend>
-    <div class="row"><div><label class="l">VSO No</label><input name="vso"></div><div><label class="l">Booking Date (tarikh semua borang)</label><input name="bdate" type="date"></div></div>
+    <div class="row"><div><label class="l">VSO No</label><input name="vso"></div><div><label class="l" id="bdateL">Booking Date (tarikh semua borang)</label><input name="bdate" type="date"></div></div>
+    <div class="row one"><div><label class="l">Tarikh VSO (tarikh booking asal)</label><input name="vdate" type="date"></div></div>
     <div class="row"><div><label class="l">Booking No</label><input name="bno"></div><div><label class="l">Cust No / Ref No</label><div class="pair"><input name="cust" placeholder="Cust"><input name="ref" placeholder="Ref"></div></div></div>
   </fieldset>
 
@@ -115,8 +131,8 @@
     <div class="row one"><div><label class="l">Remarks (Office Use Only), bawah sekali</label><textarea name="rem2" rows="2"></textarea></div></div>
   </fieldset>
 
-  <fieldset><legend>Borang tambahan</legend>
-    <p class="must">Booking, Auto Refund dan Surat Daftar sentiasa keluar. Tick kalau perlu:</p>
+  <fieldset id="optFs"><legend id="optL">Borang tambahan</legend>
+    <p class="must" id="optP"></p>
 
     <div class="opt"><label><input type="checkbox" name="o_pov"><span>POV / Trade-in<small>Letter of Indemnity, 3 muka</small></span></label>
       <div class="in">
@@ -132,7 +148,7 @@
 
     <div class="opt"><label><input type="checkbox" name="o_refund"><span>Ada refund trade-in<small>Borang E-Payment, 1 muka</small></span></label>
       <div class="in">
-        <div class="chips" style="margin-bottom:8px"><label class="chip"><input type="checkbox" name="rsame" checked>Guna akaun bank yang sama</label></div>
+        <div class="chips" id="rsameBox" style="margin-bottom:8px"><label class="chip"><input type="checkbox" name="rsame" checked>Guna akaun bank yang sama</label></div>
         <div id="rbBox" hidden>
           <div class="row one"><div><label class="l">Bank account name</label><input name="raccname"></div></div>
           <div class="row"><div><label class="l">Name of bank</label><input name="rbank" list="banks"></div><div><label class="l">Bank account number</label><input name="racc" inputmode="numeric"></div></div>
@@ -147,7 +163,7 @@
         <div class="row"><div><label class="l">Chassis No</label><input name="dchassis"></div><div><label class="l">Engine No</label><input name="dengine"></div></div>
         <div class="row one"><div><label class="l">Alamat hantar (kosong = alamat pelanggan)</label><textarea name="daddr" rows="2"></textarea></div></div>
         <div class="row one"><div><label class="l">Anggaran tarikh hantar</label><input name="ddate" type="date"></div></div>
-        <p class="hint" style="margin-bottom:8px">Model, chassis dan engine kosong = ikut kereta baru di atas.</p>
+        <p class="hint" id="dHint" style="margin-bottom:8px">Model, chassis dan engine kosong = ikut kereta baru di atas.</p>
       </div></div>
   </fieldset>
 
@@ -165,7 +181,7 @@
   <datalist id="insurers"><option>TAKAFUL IKHLAS</option><option>ETIQA</option><option>ALLIANZ</option><option>TOKIO MARINE</option><option>BERJAYA SOMPO</option><option>ZURICH</option><option>MSIG</option><option>LONPAC</option><option>AIA</option><option>SYARIKAT TAKAFUL MALAYSIA</option></datalist>
   <datalist id="tenure"><option>60</option><option>72</option><option>84</option><option>96</option><option>108</option></datalist>
 </form>
-<div class="preview" id="preview"></div>
+<div class="preview" id="preview"><p class="empty" id="empty" hidden>Tick borang yang nak dicetak. Pratonton keluar di sini.</p></div>
 </div>
 
 <script>
@@ -178,6 +194,7 @@ const BRANCH=['NO. C001 & C101, BLOK C,','JALAN PJU 10/3D, DAMANSARA DAMAI,','47
 
 /* ---------- values ---------- */
 const ascii=s=>s.replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/[–—]/g,'-').normalize('NFKD').replace(/[^\x20-\x7e\n]/g,'');
+const only=()=>E.mode.value==='only';
 const raw=k=>{const e=E[k];return e?ascii(String(e.value||'')).replace(/\s+/g,' ').trim():''};
 const up=k=>raw(k).toUpperCase(), on=k=>E[k].checked, dg=s=>s.replace(/\D/g,'');
 const money=v=>{const n=parseFloat(v.replace(/[^\d.]/g,''));return isNaN(n)?'':n.toLocaleString('en-MY',{minimumFractionDigits:2,maximumFractionDigits:2})};
@@ -210,7 +227,7 @@ function cells(ys,s,n){if(!s)return; let L;
   L.slice(0,ys.length).forEach((t,r)=>[...t.slice(0,30)].forEach((c,i)=>c!==' '&&T(CX+CW*(i+.5),ys[r],c,99,34,{c:1})))}
 
 /* ---------- the pages ---------- */
-const refundBank=()=>{const same=on('rsame');return{
+const refundBank=()=>{const same=!only()&&on('rsame');return{
   name:up(same?'accname':'raccname')||up('name'),bank:up(same?'bank':'rbank'),acc:dg(raw(same?'acc':'racc')),type:E[same?'btype':'rtype'].value}};
 const PAGES=[
  {id:'booking',t:'Borang Booking',draw(){
@@ -241,7 +258,7 @@ const PAGES=[
    T(548,720,d,290);T(815,867,up('name'),805);M(830,[945,1023,1101],up('addr'),785,42,{n:'alamat'});
    T(1190,1807,up('tmodel'),790);T(1190,1892,up('treg'),790);T(1190,1977,up('tchassis'),790);T(1190,2061,up('tengine'),530);
    if(on('t3p'))T(1190,2146,up('trel'),790);T(1190,2307,money(raw('tval')),790);
-   T(410,2597,up('vso'),325,40);T(905,2597,d,330,40);
+   T(410,2597,up('vso'),325,40);T(905,2597,only()?date('vdate'):d,330,40);
  }},
  {id:'ind2',t:'Letter of Indemnity 2/3',if:'o_pov',draw(){}},
  {id:'ind3',t:'Letter of Indemnity 3/3',if:'o_pov',draw(){
@@ -257,7 +274,7 @@ const PAGES=[
  {id:'deliver',t:'Delivery luar kawasan (P2SOP-29A)',if:'o_out',draw(){
    M(410,[448,494,541],up('addr'),715,38,{n:'alamat'});T(520,634,date('bdate'),600,40);BRANCH.forEach((s,i)=>T(410,[867,914,961][i],s,715,36));
    T(1112,1290,up('sa'),530,40);T(1892,1289,up('saic'),365,40);
-   T(940,1427,up('dmodel')||up('model'),1220,42);T(940,1473,up('dchassis')||up('chassis'),1220,42);T(940,1520,up('dengine')||up('engine'),1220,42);T(940,1567,up('dreg'),1220,42);
+   const car=k=>up('d'+k)||(only()?'':up(k));T(940,1427,car('model'),1220,42);T(940,1473,car('chassis'),1220,42);T(940,1520,car('engine'),1220,42);T(940,1567,up('dreg'),1220,42);
    M(940,[1753,1800,1846,1893],up('daddr')||up('addr'),1220,42,{n:'alamat hantar'});T(940,1939,date('ddate'),1220,42);
    T(565,2828,up('name'),615,38);T(565,2873,up('ic'),615,38);T(565,2921,date('bdate'),615,38);
  }}
@@ -267,10 +284,27 @@ const n1=v=>+v.toFixed(2);
 for(const p of PAGES){p.el=document.createElement('section');p.el.className='page';
   p.el.innerHTML=`<h2></h2><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${p.t}"><image href="form/${p.id}.png" width="${W}" height="${H}"/><g font-family="'Courier New',Courier,monospace" font-weight="700" fill="#000"></g></svg>`;
   $('preview').appendChild(p.el)}
-const shown=()=>PAGES.filter(p=>!p.if||on(p.if));
+const shown=()=>PAGES.filter(p=>p.if?on(p.if):!only());
 function compute(){tooLong=new Set();return shown().map(p=>{ops=[];p.draw();p.ops=ops;return p})}
+// "only" mode: which main-section fields each optional form needs (everything else is hidden)
+const NEED={bdate:['o_pov','o_refund','o_out'],name:['o_pov','o_refund','o_out'],ic:['o_pov','o_refund','o_out'],addr:['o_pov','o_out'],
+  hp:['o_refund'],email:['o_refund'],vso:['o_pov'],vdate:['o_pov'],sa:['o_out'],saic:['o_out']};
+const MAIN=[...form.querySelectorAll('fieldset')].filter(f=>f.id!=='modeFs'&&f.id!=='optFs').map(f=>({f,
+  items:f.querySelector('.row')?[...f.querySelectorAll(':scope>.row>div')].map(d=>({d,k:[...d.querySelectorAll('[name]')].map(e=>e.name)})):[]}));
+let lastMode=null;
+function layout(){
+  const o=only(),need=k=>k==='vdate'?o&&on('o_pov'):!o||(NEED[k]||[]).some(on);
+  for(const{f,items}of MAIN){let any=!o;for(const{d,k}of items){const v=k.some(need);d.hidden=!v;any=any||v}
+    for(const row of f.querySelectorAll(':scope>.row'))row.hidden=[...row.children].every(c=>c.hidden);f.hidden=!any}
+  if(lastMode===o)return;lastMode=o;
+  o?$('modeFs').after($('optFs')):form.querySelector('.actions').before($('optFs'));
+  $('optL').textContent=o?'Pilih borang':'Borang tambahan';
+  $('optP').textContent=o?'Hanya borang yang ditick akan keluar:':'Booking, Auto Refund dan Surat Daftar sentiasa keluar. Tick kalau perlu:';
+  $('bdateL').textContent=o?'Tarikh borang (tarikh tandatangan)':'Booking Date (tarikh semua borang)';
+  $('rsameBox').hidden=o;$('dHint').hidden=o;
+}
 function render(){
-  $('gearBox').hidden=!on('t_gear');$('tpBox').hidden=!on('t3p');$('rbBox').hidden=on('rsame');
+  $('gearBox').hidden=!on('t_gear');$('tpBox').hidden=!on('t3p');$('rbBox').hidden=!only()&&on('rsame');layout();
   const L=compute();
   for(const p of PAGES){const i=L.indexOf(p);p.el.hidden=i<0;if(i<0)continue;
     p.el.querySelector('h2').textContent=`Muka ${i+1}: ${p.t}`;
@@ -278,7 +312,7 @@ function render(){
       :`<polyline points="${o.p.map(q=>q.map(n1).join()).join(' ')}" fill="none" stroke="#000" stroke-width="${n1(o.lw)}"/>`).join('')}
   // keep :last-child page-break rule correct when optional pages are hidden
   L.forEach((p,i)=>p.el.style.breakAfter=i===L.length-1?'auto':'');
-  $('print').textContent=`Cetak ${L.length} muka`;
+  $('print').textContent=L.length?`Cetak ${L.length} muka`:'Pilih borang dulu';$('print').disabled=$('pdf').disabled=!L.length;$('empty').hidden=!!L.length;
   $('msg').hidden=!tooLong.size;$('msg').textContent=tooLong.size?'Terlalu panjang, tak muat: '+[...tooLong].join(', '):'';
   try{localStorage.setItem(IC_KEY,E.saic.value)}catch(e){}
 }
@@ -286,13 +320,17 @@ function render(){
 /* ---------- checks before output ---------- */
 function ok(){
   const miss=[],need=(k,n)=>{if(!raw(k))miss.push(n)};
-  need('name','Nama');need('ic','No IC');need('hp','No H/P');need('addr','Alamat');need('email','Email');need('bdate','Booking Date');
-  need('bank','Nama bank');need('acc','No akaun');if(!E.btype.value)miss.push('Islamic / Conventional');
-  need('sa','Nama Sales Advisor');need('saic','No IC Sales Advisor');
-  if(on('o_pov')){need('tmodel','Model trade-in');need('treg','No pendaftaran trade-in');need('tchassis','Chassis trade-in');need('tengine','Engine trade-in');need('tval','Nilai trade-in');
+  need('name','Nama');need('ic','No IC');need('bdate',only()?'Tarikh borang':'Booking Date');
+  const full=!only(),pov=on('o_pov'),ref=on('o_refund'),out=on('o_out');
+  if(full||ref){need('hp','No H/P');need('email','Email')}
+  if(full||pov||out)need('addr','Alamat');
+  if(full){need('bank','Nama bank');need('acc','No akaun');if(!E.btype.value)miss.push('Islamic / Conventional')}
+  if(full||out){need('sa','Nama Sales Advisor');need('saic','No IC Sales Advisor')}
+  if(pov){if(!full){need('vso','VSO No');need('vdate','Tarikh VSO')}
+    need('tmodel','Model trade-in');need('treg','No pendaftaran trade-in');need('tchassis','Chassis trade-in');need('tengine','Engine trade-in');need('tval','Nilai trade-in');
     if(on('t3p')){need('trel','Hubungan');need('town','Nama pemilik');need('townic','IC pemilik')}}
-  if(on('o_refund')&&!on('rsame')){need('rbank','Bank refund');need('racc','Akaun refund');if(!E.rtype.value)miss.push('Islamic / Conventional refund')}
-  if(on('o_out')){if(!raw('dmodel')&&!raw('model'))miss.push('Model');if(!raw('dchassis')&&!raw('chassis'))miss.push('Chassis');if(!raw('dengine')&&!raw('engine'))miss.push('Engine');
+  if(ref&&(!full||!on('rsame'))){need('rbank','Bank refund');need('racc','Akaun refund');if(!E.rtype.value)miss.push('Islamic / Conventional refund')}
+  if(out){for(const[k,n]of[['model','Model'],['chassis','Chassis No'],['engine','Engine No']])if(!raw('d'+k)&&!(full&&raw(k)))miss.push(n+' (delivery)');
     need('dreg','Registration No');need('ddate','Anggaran tarikh hantar')}
   render();
   const m=(miss.length?'Belum diisi:\n- '+miss.join('\n- ')+'\n\n':'')+(tooLong.size?'Terlalu panjang, akan terpotong:\n- '+[...tooLong].join('\n- ')+'\n\n':'');
@@ -349,7 +387,7 @@ E.o_refund.addEventListener('change',()=>{E.t_refund.checked=on('o_refund')});
 form.addEventListener('input',render);form.addEventListener('change',render);
 function defaults(){const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());E.bdate.value=d.toISOString().slice(0,10);E.sa.value=SA;
   try{E.saic.value=localStorage.getItem(IC_KEY)||''}catch(e){}}
-$('clear').onclick=()=>{if(!confirm('Kosongkan semua maklumat pelanggan?'))return;const ic=E.saic.value;form.reset();defaults();E.saic.value=ic;render()};
+$('clear').onclick=()=>{if(!confirm('Kosongkan semua maklumat pelanggan?'))return;const ic=E.saic.value,m=E.mode.value;form.reset();E.mode.value=m;defaults();E.saic.value=ic;render()};
 $('print').onclick=print;$('pdf').onclick=pdf;
 defaults();render();
 })();
