@@ -284,6 +284,7 @@ details[open] summary{margin-bottom:8px}
 .rq dl{display:grid;grid-template-columns:58px minmax(0,1fr);gap:2px 8px;margin:6px 0 0;font-size:14px}
 .rq dt{color:var(--muted)} .rq dd{margin:0;font-weight:700;overflow-wrap:anywhere}
 .rq dd.no{color:var(--muted);font-weight:500}
+.tbox{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
 .okdone{border-radius:12px;background:var(--ok-soft);color:var(--ok);font-weight:800;padding:10px 12px;text-align:center}
 .ck2{border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:12px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 12px;align-items:center;margin-bottom:8px}
 .ck2 .d{font-size:22px;font-weight:800;color:var(--bad);line-height:1;text-align:center;min-width:44px}
@@ -532,7 +533,7 @@ function reloadSoon(ms){clearTimeout(reloadT);reloadT=setTimeout(async()=>{
 function afterReload(){
   const ae=document.activeElement, panel=document.querySelector('#sheet .panel');
   const typing=ae&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName);
-  if(ae&&ae.id==='q'){renderList()}else if(ae&&(ae.id==='rqQ'||ae.dataset.rqbank)){if(ae.id==='rqQ')renderRq()}else if(!(typing&&panel&&panel.contains(ae))){refreshBehind()}else{refreshBehind()}
+  if(ae&&ae.id==='q'){renderList()}else if(ae&&ae.dataset&&ae.dataset.rqloc){}else if(ae&&(ae.id==='rqQ'||ae.dataset.rqbank)){if(ae.id==='rqQ')renderRq()}else if(!(typing&&panel&&panel.contains(ae))){refreshBehind()}else{refreshBehind()}
   if(openId&&panel&&document.getElementById('subs')&&!(typing&&panel.contains(ae))){
     if(!byId(openId)){closeSheet();toast('Kes ini telah dipadam.');return}
     const st=panel.scrollTop;renderDetail(openId);const np=document.querySelector('#sheet .panel');if(np)np.scrollTop=st}
@@ -878,7 +879,7 @@ const dcaText=c=>c.dca.on?(c.dca.lokasi||'Ya, lokasi belum diisi')+(c.dca.tarikh
 const rmaText=c=>(c.rma.cawangan||'Ya, cawangan belum diisi')+(c.rma.tarikh?' ('+fmtD(c.rma.tarikh)+')':'');
 /* Tulisan WhatsApp = nama (senang dicari) + tanda siap. Detail kereta ada dalam gambar. */
 const tanda=on=>on?'✅':'❌';
-const rqNames=(cs,mode)=>cs.map(c=>[c.nama.trim(),mode==='chase'?`CHASE KERETA (request ${fmtD(reqLog(c).t.slice(0,10))}, ${reqHari(c)} hari)`:'',loanBaris(c),`Upload LOU ${tanda(tickOn(c,'lou'))}`,`UFirst ${tanda(tickOn(c,'uf'))}`,`DCA ${tanda(c.dca.on)}${c.dca.on&&c.dca.lokasi?' '+c.dca.lokasi.trim():''}`].filter(Boolean).join('\n')).join('\n\n');
+const rqNames=(cs,mode)=>cs.map(c=>[c.nama.trim(),mode==='chase'?`CHASE KERETA (request ${fmtD(reqLog(c).t.slice(0,10))}, ${reqHari(c)} hari)`:'',loanBaris(c),`Upload LOU ${tanda(tickOn(c,'lou'))}`,`UFirst ${tanda(tickOn(c,'uf'))}`,`DCA ${tanda(c.dca.on)}${c.dca.on&&c.dca.lokasi?' '+c.dca.lokasi.trim():''}`,`RMA ${tanda(c.rma.on)}${c.rma.on&&c.rma.cawangan?' '+c.rma.cawangan.trim():''}`].filter(Boolean).join('\n')).join('\n\n');
 function rqRows(c,mode){return [mode==='chase'&&['Request',fmtD(reqLog(c).t.slice(0,10))+' · '+reqHari(c)+' hari',1],['Model',(kodOf(c.model)?kodOf(c.model)+' · ':'')+(namaModel(c.model)||'Belum diisi'),1],!kodOf(c.model)&&['Kod model',varian(c.model)?'Belum ada':'SEMAK: '+kodNota(c.model)],['Warna',warnaKod(c.warna)||'Belum pilih',!!c.warna],['VSO',c.vso||'Belum ada',1],['Status loan',loanTeks(c),1,okBanks(c).length?'#157A3A':'#BE2A20'],[okBanks(c).length?'Bank lulus':'Bank',bankTeks(c),!!okBanks(c).length],['DCA',dcaText(c),c.dca.on],
   c.rma.on&&['RMA',rmaText(c),1],c.chassis&&['Chassis',c.chassis],['Pakar loan',cap(c.pakar)]].filter(Boolean)}
 function rqCanvas(cs,mode){
@@ -907,29 +908,55 @@ function rqCanvas(cs,mode){
 }
 let rqCur=null;
 const touch=()=>matchMedia('(pointer:coarse)').matches;
-async function rqPreview(cs,mode){
+/* Skrin hantar: tanda boleh ditukar di sini; tulisan & gambar dikemas kini terus */
+function rqPreview(cs,mode){
   if(rqCur&&rqCur.url)URL.revokeObjectURL(rqCur.url);
-  const names=rqNames(cs,mode);rqCur={ids:cs.map(c=>c.id),names,mode};
-  openSheet('<div class="pb" style="padding-top:20px"><p class="muted">Menyediakan gambar…</p></div>');
-  const mine=rqCur;
-  try{
-    if(document.fonts&&document.fonts.load)await Promise.all(['600 32px','700 36px','800 50px'].map(f=>document.fonts.load(f+' "Plus Jakarta Sans"'))).catch(()=>{});
-    const blob=await new Promise((ok,no)=>rqCanvas(cs,mode).toBlob(b=>b?ok(b):no(new Error('gambar kosong')),'image/png'));
-    if(rqCur!==mine||$('#sheet').hidden)return; // pengguna dah tutup
-    mine.file=new File([blob],(mode==='chase'?'Chase ':'Request ')+cs[0].nama.replace(/[^\w \-]/g,'').trim().slice(0,40)+'.png',{type:'image/png'});mine.url=URL.createObjectURL(blob);
-  }catch(e){closeSheet();toast('Gambar tak dapat dibuat. Cuba lagi.');return}
-  const share=touch()&&navigator.canShare&&navigator.canShare({files:[mine.file]});
-  const waLink=`https://wa.me/${WA_SHAH}?text=${encodeURIComponent(names)}`;
+  rqCur={ids:cs.map(c=>c.id),mode,gen:0};
   openSheet(`<div class="ph"><div class="t"><b>${mode==='chase'?'Chase':'Request'} kereta · ${cs.length} kes</b></div><button class="x" data-act="close" aria-label="Tutup">✕</button></div>
   <div class="pb stack" style="padding-top:14px">
-    ${share?`<button class="btn wa block" data-act="rqshare">Hantar ke WhatsApp</button>
-      <p class="muted" style="margin:0;font-size:13px">Pilih <b>WhatsApp</b>, kemudian pilih <b>Shah</b>. Kalau tulisan tak keluar bersama gambar, tampal sahaja dalam chat (tulisan disalin sendiri) atau <a href="${waLink}" target="_blank" rel="noopener" style="color:var(--accent);font-weight:700">hantar tulisan di sini</a>.</p>`
-    :`<button class="btn block" data-act="rqcopy">1. Salin gambar</button><a class="btn wa block" data-act="rqopen" href="${waLink}" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">2. Buka WhatsApp Shah, tampal gambar</a>
-      <p class="muted" style="margin:0;font-size:13px">Tulisan dah ada dalam chat. Tekan <b>Cmd + V</b> (Mac) atau <b>Ctrl + V</b> untuk tampal gambar, kemudian hantar.</p>`}
-    <div><h3 style="margin-top:0">Tulisan</h3><div class="card" style="white-space:pre-line;font-weight:700">${esc(names)}</div></div>
-    <div><h3 style="margin-top:0">Gambar</h3><img src="${mine.url}" alt="Gambar request kereta" style="width:100%;border:1px solid var(--line);border-radius:12px;display:block"></div>
-    <a class="btn block" href="${mine.url}" download="${esc(mine.file.name)}" style="text-align:center;text-decoration:none;color:inherit">Simpan gambar</a>
+    <div><h3 style="margin-top:0">Tanda dulu</h3><div class="stack" id="rqTanda" style="gap:10px"></div></div>
+    <div id="rqHantar"></div>
+    <div><h3 style="margin-top:0">Tulisan WhatsApp</h3><div class="card" id="rqTeks" style="white-space:pre-line;font-weight:700"></div></div>
+    <div><h3 style="margin-top:0">Gambar</h3><img id="rqImg" alt="Gambar ${mode==='chase'?'chase':'request'} kereta" style="width:100%;border:1px solid var(--line);border-radius:12px;display:block;min-height:120px;background:var(--surface-2)"></div>
+    <a class="btn block" id="rqSimpan" style="text-align:center;text-decoration:none;color:inherit">Simpan gambar</a>
   </div>`);
+  rqTandaDraw();rqBuild();
+}
+const rqCs=()=>rqCur?rqCur.ids.map(byId).filter(Boolean):[];
+function rqTandaDraw(){
+  const T=$('#rqTanda');if(!T)return;
+  T.innerHTML=rqCs().map(c=>`<div class="tbox"><b>${esc(c.nama)}</b>
+    <div class="ticks">${Object.keys(TICK).map(k=>{const t=tickOn(c,k);return `<button class="tk" data-act="rqtick" data-k="${k}" data-id="${c.id}" aria-pressed="${t}"><span aria-hidden="true">${t?'✓':'✕'}</span>${TICK[k]}</button>`}).join('')}
+      ${['dca','rma'].map(k=>`<button class="tk" data-act="rqdr" data-k="${k}" data-id="${c.id}" aria-pressed="${c[k].on}"><span aria-hidden="true">${c[k].on?'✓':'✕'}</span>${k.toUpperCase()}</button>`).join('')}</div>
+    <div class="g2">${[['dca','lokasi','DCA · hantar ke','Contoh: PSSB Ipoh 1'],['rma','cawangan','RMA · collect di','Contoh: Perodua Klang']].map(([k,f,l,ph])=>`<label class="f">${l}<input class="in" data-rqloc="${k}" data-id="${c.id}" data-was="${c[k].on?1:0}" value="${esc(c[k][f])}" placeholder="${ph}" autocapitalize="characters"></label>`).join('')}</div>
+  </div>`).join('');
+}
+async function rqBuild(img){
+  const k=rqCur;if(!k||$('#sheet').hidden)return;
+  const cs=rqCs();if(!cs.length){closeSheet();return}
+  k.names=rqNames(cs,k.mode);
+  const waLink=`https://wa.me/${WA_SHAH}?text=${encodeURIComponent(k.names)}`;
+  const t=$('#rqTeks');if(t)t.textContent=k.names;
+  document.querySelectorAll('[data-walink]').forEach(a=>a.href=waLink);
+  if(img===false&&k.file){rqHantarDraw(waLink);return}
+  const g=++k.gen;k.file=null;rqHantarDraw(waLink);
+  try{
+    if(document.fonts&&document.fonts.load)await Promise.all(['600 32px','700 36px','800 50px'].map(f=>document.fonts.load(f+' "Plus Jakarta Sans"'))).catch(()=>{});
+    const blob=await new Promise((ok,no)=>rqCanvas(cs,k.mode).toBlob(b=>b?ok(b):no(new Error('gambar kosong')),'image/png'));
+    if(rqCur!==k||g!==k.gen||$('#sheet').hidden)return; // dah tukar lagi atau ditutup
+    if(k.url)URL.revokeObjectURL(k.url);
+    k.file=new File([blob],(k.mode==='chase'?'Chase ':'Request ')+cs[0].nama.replace(/[^\w \-]/g,'').trim().slice(0,40)+'.png',{type:'image/png'});k.url=URL.createObjectURL(blob);
+    $('#rqImg').src=k.url;const a=$('#rqSimpan');a.href=k.url;a.download=k.file.name;
+  }catch(e){toast('Gambar tak dapat dibuat. Cuba lagi.')}
+  rqHantarDraw(waLink);
+}
+function rqHantarDraw(waLink){
+  const H=$('#rqHantar'),k=rqCur;if(!H||!k)return;
+  const ready=!!k.file,share=touch()&&!!navigator.canShare&&(!ready||navigator.canShare({files:[k.file]}));
+  H.innerHTML=share?`<button class="btn wa block" data-act="rqshare" ${ready?'':'disabled'}>${ready?'Hantar ke WhatsApp':'Menyediakan gambar…'}</button>
+      <p class="muted" style="margin:8px 0 0;font-size:13px">Pilih <b>WhatsApp</b>, kemudian pilih <b>Shah</b>. Kalau tulisan tak keluar bersama gambar, tampal sahaja dalam chat (tulisan disalin sendiri) atau <a data-walink href="${waLink}" target="_blank" rel="noopener" style="color:var(--accent);font-weight:700">hantar tulisan di sini</a>.</p>`
+    :`<div class="stack" style="gap:8px"><button class="btn block" data-act="rqcopy" ${ready?'':'disabled'}>${ready?'1. Salin gambar':'Menyediakan gambar…'}</button><a class="btn wa block" data-act="rqopen" data-walink href="${waLink}" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">2. Buka WhatsApp Shah, tampal gambar</a>
+      <p class="muted" style="margin:0;font-size:13px">Tulisan dah ada dalam chat. Tekan <b>Cmd + V</b> (Mac) atau <b>Ctrl + V</b> untuk tampal gambar, kemudian hantar.</p></div>`;
 }
 async function rqShare(){
   const k=rqCur;if(!k||!k.file)return;
@@ -978,7 +1005,7 @@ function rqCard(c){
       <dt>Bank</dt><dd>${ob.length>1&&!(dah&&bankOf(c)&&!rqBank[c.id])?`<select class="in" data-rqbank="${c.id}" aria-label="Bank yang dipakai">${'<option value="">Pilih bank yang dipakai</option>'+ob.map(s=>`<option ${s.bank===rqBank[c.id]?'selected':''}>${esc(s.bank)}</option>`).join('')}</select>`
         :esc(bankTeks(c))}${isBooked(c)&&!ob.length?'<br><span class="late" style="font-size:13px">Tiada bank ditanda Lulus</span>':''}</dd>
       <dt>DCA</dt><dd class="${c.dca.on?'':'no'}">${esc(dcaText(c))}</dd>${c.rma.on?`<dt>RMA</dt><dd>${esc(rmaText(c))}</dd>`:''}</dl>
-    <div class="ticks">${Object.keys(TICK).map(k=>{const t=tickOn(c,k);return `<button class="tk" data-act="rqtick" data-k="${k}" data-id="${c.id}" aria-pressed="${t}"><span aria-hidden="true">${t?'✓':'✕'}</span>${TICK[k]}</button>`}).join('')}<span class="tk fix" data-on="${c.dca.on}"><span aria-hidden="true">${c.dca.on?'✓':'✕'}</span>DCA</span></div>
+    <div class="ticks">${Object.keys(TICK).map(k=>{const t=tickOn(c,k);return `<button class="tk" data-act="rqtick" data-k="${k}" data-id="${c.id}" aria-pressed="${t}"><span aria-hidden="true">${t?'✓':'✕'}</span>${TICK[k]}</button>`}).join('')}${['dca','rma'].map(k=>`<span class="tk fix" data-on="${c[k].on}"><span aria-hidden="true">${c[k].on?'✓':'✕'}</span>${k.toUpperCase()}</span>`).join('')}</div>
     ${rqBtn(c)}
     <div class="ft"><span>${dah?`Request ${fmtStamp(l.t)} · ${cap(l.who)}${chaseLogs(c).length?`<br>Dah chase ${chaseLogs(c).length} kali, terakhir ${fmtD(chaseLogs(c)[0].t.slice(0,10))}`:''}`:isApproved(c)?`Lulus ${fmtD(approvedDate(c))}`:firstSubmit(c)?`Submit ${fmtD(firstSubmit(c))}`:'Belum submit'}</span><span class="row" style="gap:14px">${dah?`<button class="link" data-act="rqgot" data-id="${c.id}">${dapat(c)?'Belum dapat':'Dah dapat kereta'}</button>${dapat(c)?'':`<button class="link danger" data-act="rqundo" data-id="${c.id}">Batal request</button>`}`:''}<button class="link" data-act="open" data-id="${c.id}">${isBooked(c)&&!ob.length?'Tanda bank lulus':'Buka kes'}</button></span></div>
   </div>`;
@@ -1250,8 +1277,12 @@ document.addEventListener('click',e=>{
     case 'pick':login(b.dataset.u);break;
     case 'tab':rqPick.clear();pref.tab=b.dataset.t;savePref();render();window.scrollTo(0,0);break;
     case 'rqother':{const h=rqHidden();const ini=h.filter(rqShow).length;pref.tab='semua';rqLoan='semua';if(!h.some(c=>isReq(c)===(rqView==='dah')))rqView=rqView==='dah'?'belum':'dah';rqPick.clear();savePref();render();break;}
-    case 'rqtick':{const c=byId(b.dataset.id),k=b.dataset.k,on=!tickOn(c,k);addLog(c,TICK[k]+': '+(on?'siap':'belum'));save();renderRq();const n=document.querySelector(`[data-act="rqtick"][data-k="${k}"][data-id="${c.id}"]`);if(n)n.focus({preventScroll:true});break;}
+    case 'rqtick':{const c=byId(b.dataset.id),k=b.dataset.k,on=!tickOn(c,k);addLog(c,TICK[k]+': '+(on?'siap':'belum'));save();renderRq();if(!$('#sheet').hidden&&$('#rqTanda')){rqTandaDraw();rqBuild(false)}const n=document.querySelector(`[data-act="rqtick"][data-k="${k}"][data-id="${c.id}"]`);if(n)n.focus({preventScroll:true});break;}
     case 'rqloan':rqLoan=b.dataset.v;render();window.scrollTo(0,0);break;
+    case 'rqdr':{const c=byId(b.dataset.id),k=b.dataset.k;c[k].on=!c[k].on;api.updateCase(c);
+      addLog(c,(k==='dca'?'DCA':'RMA')+(c[k].on?': Ya':': Tidak'));save();rqTandaDraw();rqBuild();
+      const inp=document.querySelector(`[data-rqloc="${k}"][data-id="${c.id}"]`);if(inp&&c[k].on&&!inp.value.trim())inp.focus();
+      else{const n=document.querySelector(`[data-act="rqdr"][data-k="${k}"][data-id="${c.id}"]`);if(n)n.focus({preventScroll:true})}break;}
     case 'rqview':rqView=b.dataset.v;rqPick.clear();render();window.scrollTo(0,0);break;
     case 'rqall':{const ids=[...document.querySelectorAll('[data-rq]:not(:disabled)')].map(x=>x.dataset.rq);const on=!ids.every(id=>rqPick.has(id));ids.forEach(id=>on?rqPick.add(id):rqPick.delete(id));renderRq();break;}
     case 'rqsend':rqPreview(rqSel(),rqMode());break;
@@ -1333,6 +1364,7 @@ document.addEventListener('submit',e=>{
 });
 document.addEventListener('input',e=>{
   if(e.target.id==='q'){setQ(e.target.value);renderList()}
+  if(e.target.dataset&&e.target.dataset.rqloc){const c=byId(e.target.dataset.id),k=e.target.dataset.rqloc;if(c){c[k][k==='dca'?'lokasi':'cawangan']=e.target.value;if(e.target.value.trim()&&!c[k].on){c[k].on=true;const b=document.querySelector(`[data-act="rqdr"][data-k="${k}"][data-id="${c.id}"]`);if(b){b.setAttribute('aria-pressed','true');b.firstChild.textContent='✓'}}rqBuild(false)}}
   if(e.target.id==='rqQ'){rqQ=e.target.value;renderRq()}
   if(['kHarga','kDep','kKadar'].includes(e.target.id))calc();
   if(e.target.id==='fModel'){const h=$('#fKod');if(h)h.innerHTML=kodHint(e.target.value);const w=$('#fWarna');if(w){const cur=w.value;const f=famOf(e.target.value);if(w.dataset.fam!==f){w.dataset.fam=f;w.innerHTML=warnaOpts(e.target.value,f&&!WARNA[f].includes(cur)?'':cur)}}}
@@ -1342,6 +1374,8 @@ document.addEventListener('change',e=>{
   const t=e.target;
   if(t.id==='kTempoh'){calc();return}
   if(t.dataset.rq){t.checked?rqPick.add(t.dataset.rq):rqPick.delete(t.dataset.rq);t.closest('.rq').classList.toggle('on',t.checked);rqBar();return}
+  if(t.dataset.rqloc){const c=byId(t.dataset.id),k=t.dataset.rqloc,f=k==='dca'?'lokasi':'cawangan',v=t.value.trim();const was=t.dataset.was==='1';if(c&&(v!==t.defaultValue.trim()||c[k].on!==was)){c[k][f]=v;t.defaultValue=v;t.dataset.was=c[k].on?1:0;api.updateCase(c);
+    if(c[k].on!==was)addLog(c,k.toUpperCase()+(c[k].on?': Ya':': Tidak'));addLog(c,(k==='dca'?'DCA lokasi → ':'RMA cawangan → ')+(v||'-'));save();rqTandaDraw();rqBuild()}return}
   if(t.dataset.rqbank){rqBank[t.dataset.rqbank]=t.value;rqBar();return}
   if(t.id==='fDca'){$('#dcaBox').hidden=!t.checked;return}
   if(t.id==='fRma'){$('#rmaBox').hidden=!t.checked;return}
