@@ -585,6 +585,9 @@ const approvedDate=c=>okBanks(c).map(s=>s.statusDate||s.submit).sort()[0]||booke
 const reqLog=c=>c.log.find(l=>l.msg.startsWith('Request kereta'));
 const isReq=c=>{const l=reqLog(c);return !!l&&!l.msg.includes('dibatalkan')};
 const TICK={lou:'Upload LOU',uf:'UFirst'};
+const povOf=c=>{const on=c.log.find(x=>x.msg==='POV: Ya'||x.msg==='POV: Tidak'),r=c.log.find(x=>x.msg.startsWith('POV remark → '));
+  return {on:!!on&&on.msg==='POV: Ya',remark:r?r.msg.slice(13).replace(/^-$/,''):''}};
+const DRP=c=>({dca:[c.dca,'lokasi'],rma:[c.rma,'cawangan'],pov:[c._pov||(c._pov=povOf(c)),'remark']});
 const tickOn=(c,k)=>{const l=c.log.find(x=>x.msg.startsWith(TICK[k]+': '));return !!l&&l.msg.endsWith(': siap')};
 const sortDate=c=>pref.filter==='booked'?bookedDate(c):keyDate(c);
 const FAM=['Axia','Bezza','Myvi','Ativa','Alza','Traz','Aruz'];
@@ -605,7 +608,7 @@ function monthBar(list){
 }
 function showMonth(){const b=document.querySelector('.mon[aria-pressed="true"]');if(b)b.parentNode.scrollLeft=Math.max(0,b.offsetLeft-b.parentNode.offsetLeft-60)}
 const lastT=c=>(c.log[0]&&c.log[0].t)||'';
-function addLog(c,msg){c.log.unshift({t:nowStamp(),who:me(),msg});if(!c._new)api.log(c.id,msg)}
+function addLog(c,msg){c.log.unshift({t:nowStamp(),who:me(),msg});if(msg.startsWith('POV'))c._pov=null;if(!c._new)api.log(c.id,msg)}
 function inTab(c){return pref.tab==='semua'||c.pakar===pref.tab}
 function matchStatus(c,f){
   const o=overall(c)[0];
@@ -879,9 +882,9 @@ const dcaText=c=>c.dca.on?(c.dca.lokasi||'Ya, lokasi belum diisi')+(c.dca.tarikh
 const rmaText=c=>(c.rma.cawangan||'Ya, cawangan belum diisi')+(c.rma.tarikh?' ('+fmtD(c.rma.tarikh)+')':'');
 /* Tulisan WhatsApp = nama (senang dicari) + tanda siap. Detail kereta ada dalam gambar. */
 const tanda=on=>on?'✅':'❌';
-const rqNames=(cs,mode)=>cs.map(c=>[c.nama.trim(),mode==='chase'?`CHASE KERETA (request ${fmtD(reqLog(c).t.slice(0,10))}, ${reqHari(c)} hari)`:'',loanBaris(c),`Upload LOU ${tanda(tickOn(c,'lou'))}`,`UFirst ${tanda(tickOn(c,'uf'))}`,`DCA ${tanda(c.dca.on)}${c.dca.on&&c.dca.lokasi?' '+c.dca.lokasi.trim():''}`,`RMA ${tanda(c.rma.on)}${c.rma.on&&c.rma.cawangan?' '+c.rma.cawangan.trim():''}`].filter(Boolean).join('\n')).join('\n\n');
+const rqNames=(cs,mode)=>cs.map(c=>[c.nama.trim(),mode==='chase'?`CHASE KERETA (request ${fmtD(reqLog(c).t.slice(0,10))}, ${reqHari(c)} hari)`:'',loanBaris(c),`Upload LOU ${tanda(tickOn(c,'lou'))}`,`UFirst ${tanda(tickOn(c,'uf'))}`,`DCA ${tanda(c.dca.on)}${c.dca.on&&c.dca.lokasi?' '+c.dca.lokasi.trim():''}`,`RMA ${tanda(c.rma.on)}${c.rma.on&&c.rma.cawangan?' '+c.rma.cawangan.trim():''}`,`POV ${tanda(DRP(c).pov[0].on)}${DRP(c).pov[0].on&&DRP(c).pov[0].remark?' '+DRP(c).pov[0].remark.trim():''}`].filter(Boolean).join('\n')).join('\n\n');
 function rqRows(c,mode){return [mode==='chase'&&['Request',fmtD(reqLog(c).t.slice(0,10))+' · '+reqHari(c)+' hari',1],['Model',(kodOf(c.model)?kodOf(c.model)+' · ':'')+(namaModel(c.model)||'Belum diisi'),1],!kodOf(c.model)&&['Kod model',varian(c.model)?'Belum ada':'SEMAK: '+kodNota(c.model)],['Warna',warnaKod(c.warna)||'Belum pilih',!!c.warna],['VSO',c.vso||'Belum ada',1],['Status loan',loanTeks(c),1,okBanks(c).length?'#157A3A':'#BE2A20'],[okBanks(c).length?'Bank lulus':'Bank',bankTeks(c),!!okBanks(c).length],['DCA',dcaText(c),c.dca.on],
-  c.rma.on&&['RMA',rmaText(c),1],c.chassis&&['Chassis',c.chassis],['Pakar loan',cap(c.pakar)]].filter(Boolean)}
+  c.rma.on&&['RMA',rmaText(c),1],DRP(c).pov[0].on&&['POV',DRP(c).pov[0].remark||'Ya',1],c.chassis&&['Chassis',c.chassis],['Pakar loan',cap(c.pakar)]].filter(Boolean)}
 function rqCanvas(cs,mode){
   const W=1080,P=48,F='"Plus Jakarta Sans",system-ui,Arial,sans-serif',LX=P+36,VX=P+300,VW=W-P-36-VX;
   const cv=document.createElement('canvas'),x=cv.getContext('2d');
@@ -927,8 +930,8 @@ function rqTandaDraw(){
   const T=$('#rqTanda');if(!T)return;
   T.innerHTML=rqCs().map(c=>`<div class="tbox"><b>${esc(c.nama)}</b>
     <div class="ticks">${Object.keys(TICK).map(k=>{const t=tickOn(c,k);return `<button class="tk" data-act="rqtick" data-k="${k}" data-id="${c.id}" aria-pressed="${t}"><span aria-hidden="true">${t?'✓':'✕'}</span>${TICK[k]}</button>`}).join('')}
-      ${['dca','rma'].map(k=>`<button class="tk" data-act="rqdr" data-k="${k}" data-id="${c.id}" aria-pressed="${c[k].on}"><span aria-hidden="true">${c[k].on?'✓':'✕'}</span>${k.toUpperCase()}</button>`).join('')}</div>
-    <div class="g2">${[['dca','lokasi','DCA · hantar ke','Contoh: PSSB Ipoh 1'],['rma','cawangan','RMA · collect di','Contoh: Perodua Klang']].map(([k,f,l,ph])=>`<label class="f">${l}<input class="in" data-rqloc="${k}" data-id="${c.id}" data-was="${c[k].on?1:0}" value="${esc(c[k][f])}" placeholder="${ph}" autocapitalize="characters"></label>`).join('')}</div>
+      ${['dca','rma','pov'].map(k=>`<button class="tk" data-act="rqdr" data-k="${k}" data-id="${c.id}" aria-pressed="${DRP(c)[k][0].on}"><span aria-hidden="true">${DRP(c)[k][0].on?'✓':'✕'}</span>${k.toUpperCase()}</button>`).join('')}</div>
+    <div class="g2">${[['dca','DCA · hantar ke','Contoh: PSSB Ipoh 1'],['rma','RMA · collect di','Contoh: Perodua Klang'],['pov','POV · remark','Contoh: Myvi 2015, inspect di Glenmarie']].map(([k,l,ph])=>{const [o,f]=DRP(c)[k];return `<label class="f"${k==='pov'?' style="grid-column:1/-1"':''}>${l}<input class="in" data-rqloc="${k}" data-id="${c.id}" data-was="${o.on?1:0}" value="${esc(o[f])}" placeholder="${ph}"${k==='pov'?'':' autocapitalize="characters"'}></label>`}).join('')}</div>
   </div>`).join('');
 }
 async function rqBuild(img){
@@ -1005,7 +1008,7 @@ function rqCard(c){
       <dt>Bank</dt><dd>${ob.length>1&&!(dah&&bankOf(c)&&!rqBank[c.id])?`<select class="in" data-rqbank="${c.id}" aria-label="Bank yang dipakai">${'<option value="">Pilih bank yang dipakai</option>'+ob.map(s=>`<option ${s.bank===rqBank[c.id]?'selected':''}>${esc(s.bank)}</option>`).join('')}</select>`
         :esc(bankTeks(c))}${isBooked(c)&&!ob.length?'<br><span class="late" style="font-size:13px">Tiada bank ditanda Lulus</span>':''}</dd>
       <dt>DCA</dt><dd class="${c.dca.on?'':'no'}">${esc(dcaText(c))}</dd>${c.rma.on?`<dt>RMA</dt><dd>${esc(rmaText(c))}</dd>`:''}</dl>
-    <div class="ticks">${Object.keys(TICK).map(k=>{const t=tickOn(c,k);return `<button class="tk" data-act="rqtick" data-k="${k}" data-id="${c.id}" aria-pressed="${t}"><span aria-hidden="true">${t?'✓':'✕'}</span>${TICK[k]}</button>`}).join('')}${['dca','rma'].map(k=>`<span class="tk fix" data-on="${c[k].on}"><span aria-hidden="true">${c[k].on?'✓':'✕'}</span>${k.toUpperCase()}</span>`).join('')}</div>
+    <div class="ticks">${Object.keys(TICK).map(k=>{const t=tickOn(c,k);return `<button class="tk" data-act="rqtick" data-k="${k}" data-id="${c.id}" aria-pressed="${t}"><span aria-hidden="true">${t?'✓':'✕'}</span>${TICK[k]}</button>`}).join('')}${['dca','rma','pov'].map(k=>`<span class="tk fix" data-on="${DRP(c)[k][0].on}"><span aria-hidden="true">${DRP(c)[k][0].on?'✓':'✕'}</span>${k.toUpperCase()}</span>`).join('')}</div>
     ${rqBtn(c)}
     <div class="ft"><span>${dah?`Request ${fmtStamp(l.t)} · ${cap(l.who)}${chaseLogs(c).length?`<br>Dah chase ${chaseLogs(c).length} kali, terakhir ${fmtD(chaseLogs(c)[0].t.slice(0,10))}`:''}`:isApproved(c)?`Lulus ${fmtD(approvedDate(c))}`:firstSubmit(c)?`Submit ${fmtD(firstSubmit(c))}`:'Belum submit'}</span><span class="row" style="gap:14px">${dah?`<button class="link" data-act="rqgot" data-id="${c.id}">${dapat(c)?'Belum dapat':'Dah dapat kereta'}</button>${dapat(c)?'':`<button class="link danger" data-act="rqundo" data-id="${c.id}">Batal request</button>`}`:''}<button class="link" data-act="open" data-id="${c.id}">${isBooked(c)&&!ob.length?'Tanda bank lulus':'Buka kes'}</button></span></div>
   </div>`;
@@ -1279,9 +1282,9 @@ document.addEventListener('click',e=>{
     case 'rqother':{const h=rqHidden();const ini=h.filter(rqShow).length;pref.tab='semua';rqLoan='semua';if(!h.some(c=>isReq(c)===(rqView==='dah')))rqView=rqView==='dah'?'belum':'dah';rqPick.clear();savePref();render();break;}
     case 'rqtick':{const c=byId(b.dataset.id),k=b.dataset.k,on=!tickOn(c,k);addLog(c,TICK[k]+': '+(on?'siap':'belum'));save();renderRq();if(!$('#sheet').hidden&&$('#rqTanda')){rqTandaDraw();rqBuild(false)}const n=document.querySelector(`[data-act="rqtick"][data-k="${k}"][data-id="${c.id}"]`);if(n)n.focus({preventScroll:true});break;}
     case 'rqloan':rqLoan=b.dataset.v;render();window.scrollTo(0,0);break;
-    case 'rqdr':{const c=byId(b.dataset.id),k=b.dataset.k;c[k].on=!c[k].on;api.updateCase(c);
-      addLog(c,(k==='dca'?'DCA':'RMA')+(c[k].on?': Ya':': Tidak'));save();rqTandaDraw();rqBuild();
-      const inp=document.querySelector(`[data-rqloc="${k}"][data-id="${c.id}"]`);if(inp&&c[k].on&&!inp.value.trim())inp.focus();
+    case 'rqdr':{const c=byId(b.dataset.id),k=b.dataset.k,o=DRP(c)[k][0];o.on=!o.on;if(k!=='pov')api.updateCase(c);
+      addLog(c,k.toUpperCase()+(o.on?': Ya':': Tidak'));save();rqTandaDraw();rqBuild();
+      const inp=document.querySelector(`[data-rqloc="${k}"][data-id="${c.id}"]`);if(inp&&DRP(c)[k][0].on&&!inp.value.trim())inp.focus();
       else{const n=document.querySelector(`[data-act="rqdr"][data-k="${k}"][data-id="${c.id}"]`);if(n)n.focus({preventScroll:true})}break;}
     case 'rqview':rqView=b.dataset.v;rqPick.clear();render();window.scrollTo(0,0);break;
     case 'rqall':{const ids=[...document.querySelectorAll('[data-rq]:not(:disabled)')].map(x=>x.dataset.rq);const on=!ids.every(id=>rqPick.has(id));ids.forEach(id=>on?rqPick.add(id):rqPick.delete(id));renderRq();break;}
@@ -1364,7 +1367,7 @@ document.addEventListener('submit',e=>{
 });
 document.addEventListener('input',e=>{
   if(e.target.id==='q'){setQ(e.target.value);renderList()}
-  if(e.target.dataset&&e.target.dataset.rqloc){const c=byId(e.target.dataset.id),k=e.target.dataset.rqloc;if(c){c[k][k==='dca'?'lokasi':'cawangan']=e.target.value;if(e.target.value.trim()&&!c[k].on){c[k].on=true;const b=document.querySelector(`[data-act="rqdr"][data-k="${k}"][data-id="${c.id}"]`);if(b){b.setAttribute('aria-pressed','true');b.firstChild.textContent='✓'}}rqBuild(false)}}
+  if(e.target.dataset&&e.target.dataset.rqloc){const c=byId(e.target.dataset.id),k=e.target.dataset.rqloc;if(c){const [o,f]=DRP(c)[k];o[f]=e.target.value;if(e.target.value.trim()&&!o.on){o.on=true;const b=document.querySelector(`[data-act="rqdr"][data-k="${k}"][data-id="${c.id}"]`);if(b){b.setAttribute('aria-pressed','true');b.firstChild.textContent='✓'}}rqBuild(false)}}
   if(e.target.id==='rqQ'){rqQ=e.target.value;renderRq()}
   if(['kHarga','kDep','kKadar'].includes(e.target.id))calc();
   if(e.target.id==='fModel'){const h=$('#fKod');if(h)h.innerHTML=kodHint(e.target.value);const w=$('#fWarna');if(w){const cur=w.value;const f=famOf(e.target.value);if(w.dataset.fam!==f){w.dataset.fam=f;w.innerHTML=warnaOpts(e.target.value,f&&!WARNA[f].includes(cur)?'':cur)}}}
@@ -1374,8 +1377,8 @@ document.addEventListener('change',e=>{
   const t=e.target;
   if(t.id==='kTempoh'){calc();return}
   if(t.dataset.rq){t.checked?rqPick.add(t.dataset.rq):rqPick.delete(t.dataset.rq);t.closest('.rq').classList.toggle('on',t.checked);rqBar();return}
-  if(t.dataset.rqloc){const c=byId(t.dataset.id),k=t.dataset.rqloc,f=k==='dca'?'lokasi':'cawangan',v=t.value.trim();const was=t.dataset.was==='1';if(c&&(v!==t.defaultValue.trim()||c[k].on!==was)){c[k][f]=v;t.defaultValue=v;t.dataset.was=c[k].on?1:0;api.updateCase(c);
-    if(c[k].on!==was)addLog(c,k.toUpperCase()+(c[k].on?': Ya':': Tidak'));addLog(c,(k==='dca'?'DCA lokasi → ':'RMA cawangan → ')+(v||'-'));save();rqTandaDraw();rqBuild()}return}
+  if(t.dataset.rqloc){const c=byId(t.dataset.id),k=t.dataset.rqloc,v=t.value.trim(),was=t.dataset.was==='1';if(!c)return;const [o,f]=DRP(c)[k];if(v!==t.defaultValue.trim()||o.on!==was){o[f]=v;t.defaultValue=v;t.dataset.was=o.on?1:0;const on=o.on;if(k!=='pov')api.updateCase(c);
+    if(on!==was)addLog(c,k.toUpperCase()+(on?': Ya':': Tidak'));addLog(c,({dca:'DCA lokasi → ',rma:'RMA cawangan → ',pov:'POV remark → '})[k]+(v||'-'));save();rqTandaDraw();rqBuild()}return}
   if(t.dataset.rqbank){rqBank[t.dataset.rqbank]=t.value;rqBar();return}
   if(t.id==='fDca'){$('#dcaBox').hidden=!t.checked;return}
   if(t.id==='fRma'){$('#rmaBox').hidden=!t.checked;return}
