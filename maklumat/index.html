@@ -87,6 +87,7 @@
   <div class="ov" id="ov"><div class="sheet" id="sheet"></div></div>
   <div class="zoom" id="zoom"><button type="button" id="zx">✕</button><img id="zimg" alt="" /></div>
 
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
   <script>
   (function () {
     "use strict";
@@ -400,6 +401,18 @@
       });
       return out;
     }
+    // Kod QR untuk Borang Booking (TSM1|nama|ic|hp|email|alamat|model|warna). Tanpa library = tanpa QR.
+    function qrData() {
+      var c = function (v) { return String(v || "").replace(/[|\r\n]+/g, " ").trim(); };
+      return ["TSM1", up(val("nama")), val("ic"), val("hp"), val("email").toLowerCase(), addrText("p_al"), up(val("model")), up(val("warna"))].map(c).join("|");
+    }
+    function makeQR() {
+      if (typeof qrcode !== "function") return null;
+      try {
+        if (qrcode.stringToBytesFuncs && qrcode.stringToBytesFuncs["UTF-8"]) qrcode.stringToBytes = qrcode.stringToBytesFuncs["UTF-8"];
+        var q = qrcode(0, "L"); q.addData(qrData(), "Byte"); q.make(); return q;
+      } catch (e) { return null; }
+    }
     function drawPage(pg, total, sa) {
       var c = document.createElement("canvas"); c.width = W; c.height = H;
       var x = c.getContext("2d");
@@ -407,18 +420,33 @@
       x.fillStyle = "#000"; x.strokeStyle = "#000"; x.textBaseline = "top";
       // kepala
       x.font = "bold 40px " + FONT; x.fillText("BORANG MAKLUMAT PEMOHON", M, 56);
-      x.font = "bold 24px " + FONT; x.textAlign = "right"; x.fillText("TSM PERODUA", W - M, 58);
-      x.font = "22px " + FONT; x.fillText("Muka surat " + pg + " / " + total, W - M, 92);
+      var qr = makeQR(), QS = 236, R = qr ? W - M - QS - 24 : W - M;
+      if (qr) {   // isi penuh 236px (y 14–250); tepi pixel dibundarkan supaya tajam
+        var n = qr.getModuleCount(), cell = QS / n, ox = W - M - QS, oy = 14, P = function (v) { return Math.round(v); };
+        for (var r = 0; r < n; r++) for (var cc = 0; cc < n; cc++) if (qr.isDark(r, cc)) {
+          var x0 = P(ox + cc * cell), y0 = P(oy + r * cell); x.fillRect(x0, y0, P(ox + (cc + 1) * cell) - x0, P(oy + (r + 1) * cell) - y0);
+        }
+      }
+      x.font = "bold 24px " + FONT; x.textAlign = "right"; x.fillText("TSM PERODUA", R, 58);
+      x.font = "22px " + FONT; x.fillText("Muka surat " + pg + " / " + total, R, 92);
       x.textAlign = "left";
       x.font = "22px " + FONT;
       x.fillText("Tarikh: " + stamp(), M, 106);
-      x.fillRect(M, 146, W - 2 * M, 5);
+      x.fillRect(M, 146, R - M, 5);
       // kotak nama + IC (setiap muka surat)
-      x.lineWidth = 3; x.strokeRect(M, 168, W - 2 * M, 66);
-      x.font = "bold 20px " + FONT; x.fillText("NAMA PEMOHON", M + 18, 178); x.fillText("NO IC", W - M - 330, 178);
-      x.font = "bold 28px " + FONT;
-      var nm = up(val("nama")); while (x.measureText(nm).width > W - 2 * M - 400 && nm.length > 4) nm = nm.slice(0, -2) + "…";
-      x.fillText(nm, M + 18, 201); x.fillText(val("ic"), W - M - 330, 201);
+      var icX = qr ? R - 240 : W - M - 330;
+      x.lineWidth = 3; x.strokeRect(M, 168, R - M, 66);
+      x.font = "bold 20px " + FONT; x.fillText("NAMA PEMOHON", M + 18, 178); x.fillText("NO IC", icX, 178);
+      // nama: satu baris (kecilkan hingga 22px), jika masih panjang jadi dua baris 18px
+      var nm = up(val("nama")), nw = icX - M - 40, nf = 28; x.font = "bold 28px " + FONT;
+      while (x.measureText(nm).width > nw && nf > 22) { nf--; x.font = "bold " + nf + "px " + FONT; }
+      if (x.measureText(nm).width <= nw) x.fillText(nm, M + 18, 201 + (28 - nf) / 2);
+      else {
+        x.font = "bold 16px " + FONT; var nl = wrap(x, nm, nw);
+        if (nl.length > 2) { nl = [nl[0], nl.slice(1).join(" ")]; while (x.measureText(nl[1]).width > nw && nl[1].length > 4) nl[1] = nl[1].slice(0, -2) + "…"; }
+        nl.forEach(function (t, i) { x.fillText(t, M + 18, 198 + i * 17); });
+      }
+      x.font = "bold 28px " + FONT; x.fillText(val("ic"), icX, 201);
 
       var blocks = pageBlocks(pg), top = 258, bottom = H - 96, cw = W - 2 * M;
       var s = 1, lay;

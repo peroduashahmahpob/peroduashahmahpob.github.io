@@ -43,6 +43,9 @@
   .row:has(>[hidden]){grid-template-columns:minmax(0,1fr)}
   .empty{color:var(--muted);font-size:15px;margin:24px 0}
   button:disabled{opacity:.45;cursor:default}
+  .imp{border:1px dashed var(--accent);border-radius:12px;padding:12px;margin:0 0 16px;background:var(--soft)}
+  .imp button{width:100%;background:#fff;border:1px solid var(--accent);color:var(--accent)}
+  .imp .ok{color:#166534}.imp .bad{color:var(--warn)}
   .must{font-size:13px;color:var(--muted);margin:0 0 8px}
   [hidden]{display:none!important}
   .actions{display:flex;gap:8px;position:sticky;bottom:0;background:var(--panel);padding:10px 0;z-index:2}
@@ -80,6 +83,12 @@
       <label><input type="radio" name="mode" value="only"><span>Borang tertentu sahaja<small>Borang wajib tak keluar</small></span></label>
     </div>
   </fieldset>
+
+  <div class="imp">
+    <button type="button" class="sec" id="impBtn">📷 Isi dari Maklumat Pemohon</button>
+    <input type="file" id="impFile" accept="image/*" hidden>
+    <p class="hint" id="impMsg" role="status">Pilih gambar borang Maklumat Pemohon (yang ada kod QR).</p>
+  </div>
 
   <fieldset><legend>Jenis</legend>
     <div class="chips">
@@ -389,6 +398,33 @@ function defaults(){const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezone
   try{E.saic.value=localStorage.getItem(IC_KEY)||''}catch(e){}}
 $('clear').onclick=()=>{if(!confirm('Kosongkan semua maklumat pelanggan?'))return;const ic=E.saic.value,m=E.mode.value;form.reset();E.mode.value=m;defaults();E.saic.value=ic;render()};
 $('print').onclick=print;$('pdf').onclick=pdf;
+
+/* ---------- isi dari gambar Maklumat Pemohon (kod QR: TSM1|nama|ic|hp|email|alamat|model|warna) ---------- */
+let jsqr=null;
+const loadQR=()=>jsqr||(jsqr=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js';s.onload=()=>ok(window.jsQR);s.onerror=()=>{jsqr=null;no()};document.head.appendChild(s)}));
+async function findQR(file){
+  let dec,img;
+  try{dec=await loadQR()}catch(e){throw 'net'}
+  try{img=await createImageBitmap(file)}catch(e){throw 'img'}
+  const c=document.createElement('canvas'), x=c.getContext('2d',{willReadFrequently:true});
+  const tries=[[.6,0,.4,.22,1],[0,0,1,1,Math.min(1,1600/Math.max(img.width,img.height))],[.6,0,.4,.22,2]];   // penjuru kanan atas dulu
+  for(const[fx,fy,fw,fh,k]of tries){const sw=img.width*fw,sh=img.height*fh;c.width=Math.round(sw*k);c.height=Math.round(sh*k);
+    x.imageSmoothingEnabled=true;x.drawImage(img,img.width*fx,img.height*fy,sw,sh,0,0,c.width,c.height);
+    const q=dec(x.getImageData(0,0,c.width,c.height).data,c.width,c.height,{inversionAttempts:'attemptBoth'});if(q&&q.data)return q.data}
+  return null;
+}
+function impMsg(t,cls){const m=$('impMsg');m.textContent=t;m.className='hint '+(cls||'')}
+$('impBtn').onclick=()=>$('impFile').click();
+$('impFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  impMsg('Sedang baca kod QR…');
+  let d=null;try{d=await findQR(f)}catch(err){return impMsg(err==='net'?'Tak dapat muat pembaca QR. Semak internet dan cuba lagi.':'Gambar ni tak dapat dibuka. Pilih gambar lain (JPG/PNG).','bad')}
+  if(!d)return impMsg('Kod QR tak dijumpai. Gambar lama (sebelum ada QR) kena isi manual.','bad');
+  const v=d.split('|');if(v[0]!=='TSM1'||v.length<8)return impMsg('Kod QR ni bukan dari borang Maklumat Pemohon.','bad');
+  const[,nama,ic,hp,email,addr,model,warna]=v;
+  const set=(k,x)=>{if(x)E[k].value=x};
+  set('name',nama);set('ic',fmtIC(ic));set('hp',hp);set('email',email);set('addr',addr);set('model',model);set('colour',warna);
+  render();impMsg('✓ Diisi: '+nama+'. Semak, kemudian lengkapkan yang lain.','ok');
+};
 defaults();render();
 })();
 </script>
