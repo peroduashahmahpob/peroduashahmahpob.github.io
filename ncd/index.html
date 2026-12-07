@@ -341,7 +341,7 @@
 
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="/"><i>SM</i>SHAH MAHPOB</a>
+    <a class="brand" href="../"><i>SM</i>SHAH MAHPOB</a>
     <a class="btn btn-wa btn-sm" data-wa="Hai Shah, saya nak tanya pasal NCD kereta." href="#">
       <svg class="wa-ic" viewBox="0 0 24 24"><use href="#waicon"/></svg>Tanya Shah</a>
   </div>
@@ -760,14 +760,14 @@
       <h2>Nak beli Perodua baharu &amp; <span>bawa NCD lama?</span></h2>
       <p>WhatsApp Shah. Kita semak NCD awak, terangkan langkah pindah ke kereta baharu, dan kira bulanan sekali.</p>
       <a class="btn btn-wa" data-wa="Hai Shah, saya nak beli Perodua baharu dan nak tanya pasal pindah NCD kereta lama." href="#">
-        <svg class="wa-ic" viewBox="0 0 24 24"><use href="#waicon"/></svg>WhatsApp Shah Mahpob</a>
+        <svg class="wa-ic" viewBox="0 0 24 24"><use href="#waicon"/></svg>WhatsApp Shah</a>
     </div>
   </div>
 </main>
 
 <footer>
   <div class="wrap">
-    <p><b style="color:var(--ink)">SHAH MAHPOB</b> · Perunding Jualan Perodua · seluruh Malaysia · <a href="/">Laman utama</a></p>
+    <p><b style="color:var(--ink)">SHAH MAHPOB</b> · Perunding Jualan Perodua · seluruh Malaysia · <a href="../">Laman utama</a></p>
     <p style="margin-top:6px">Maklumat di laman ini ialah panduan umum tentang NCD kereta persendirian. Terma sebenar bergantung kepada syarikat insurans, polisi awak dan garis panduan PIAM terkini. Sila sahkan dengan syarikat insurans sebelum membuat keputusan. Bukan laman rasmi Perodua, PIAM atau MyCarInfo.</p>
   </div>
 </footer>
@@ -781,7 +781,7 @@
 </svg>
 
 <script>
-  const WA = "60137258194"; // nombor WhatsApp Shah (format 60…, tanpa + dan sengkang)
+  const WA = "60137258194"; // nombor WhatsApp (format 60…, tanpa + dan sengkang)
   const waLink = (msg) => `https://wa.me/${WA}?text=${encodeURIComponent(msg)}`;
   document.querySelectorAll("[data-wa]").forEach(a => { a.href = waLink(a.dataset.wa); a.target = "_blank"; a.rel = "noopener"; });
 

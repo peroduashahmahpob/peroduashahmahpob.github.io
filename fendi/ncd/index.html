@@ -1,0 +1,849 @@
+<!doctype html>
+<html lang="ms" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Panduan NCD Kereta | Fendi · Team Shah Mahpob</title>
+  <meta name="description" content="No Claim Discount (NCD) kereta persendirian, diterangkan dengan mudah: jadual kadar, bila NCD hilang, cara pindah ke kereta baharu, semak sendiri dan kalkulator jimat." />
+  <meta property="og:title" content="NCD Kereta: Faham dalam 5 minit 🚗" />
+  <meta property="og:description" content="Jadual NCD, bila boleh pindah ke kereta baharu, cara semak sendiri + kalkulator jimat. Oleh Fendi, Team Shah Mahpob." />
+  <meta property="og:image" content="/fendi/img/fendi.jpg" />
+  <meta name="theme-color" content="#fffdf7" />
+  <meta name="color-scheme" content="light" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #fffdf7; --card: #ffffff; --soft: #fbf6ea; --line: #efe6d2;
+      --ink: #1f1c16; --tx: #3b372e; --mute: #7a7466;
+      --gold: #c9971c; --gold2: #e8b93a; --goldsoft: #fff3d1; --golddeep: #8f6a0c;
+      --green: #1f9d55; --greensoft: #e7f6ec; --red: #d9483f; --redsoft: #fdecea;
+      --sky: #e8f4fb; --wa: #1fa855;
+      --r: 16px; --shadow: 0 1px 2px rgba(60,45,10,.05), 0 6px 20px rgba(60,45,10,.06);
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+    body { background: var(--bg); color: var(--tx); font: 400 15px/1.65 "Plus Jakarta Sans", ui-sans-serif, -apple-system, "Segoe UI", Arial, sans-serif; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+    h1, h2, h3 { color: var(--ink); line-height: 1.25; letter-spacing: -.01em; }
+    h2 { font-size: 21px; font-weight: 800; }
+    h3 { font-size: 15.5px; font-weight: 700; }
+    b, strong { color: var(--ink); font-weight: 700; }
+    a { color: var(--golddeep); }
+    .wrap { max-width: 1000px; margin: 0 auto; padding: 0 16px; }
+
+    /* top bar */
+    .top { position: sticky; top: 0; z-index: 20; background: rgba(255,253,247,.92); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+    .top .wrap { display: flex; align-items: center; justify-content: space-between; height: 52px; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 8px; text-decoration: none; color: var(--ink); font-weight: 800; font-size: 14px; letter-spacing: .06em; }
+    .brand i { width: 26px; height: 26px; border-radius: 8px; background: linear-gradient(135deg, var(--gold2), var(--gold)); display: grid; place-items: center; color: #fff; font-style: normal; font-size: 12px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; border: 0; border-radius: 999px; padding: 10px 18px; font: 600 14px/1 inherit; font-family: inherit; text-decoration: none; cursor: pointer; transition: transform .15s, box-shadow .15s; }
+    .btn:active { transform: scale(.97); }
+    .btn-wa { background: var(--wa); color: #fff; box-shadow: 0 4px 14px rgba(31,168,85,.25); }
+    .btn-gold { background: var(--ink); color: #fff; }
+    .btn-ghost { background: var(--card); color: var(--ink); border: 1px solid var(--line); }
+    .btn-sm { padding: 8px 14px; font-size: 13px; }
+    .wa-ic { width: 16px; height: 16px; fill: currentColor; flex: none; }
+
+    /* chips nav */
+    .nav { position: sticky; top: 52px; z-index: 19; background: rgba(255,253,247,.92); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+    .nav .wrap { display: flex; gap: 6px; overflow-x: auto; padding-top: 8px; padding-bottom: 8px; scrollbar-width: none; }
+    .nav .wrap::-webkit-scrollbar { display: none; }
+    .nav a { flex: none; font-size: 12.5px; font-weight: 600; color: var(--tx); text-decoration: none; padding: 6px 12px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); transition: background .2s, color .2s, border-color .2s; }
+    .nav a.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+    /* hero */
+    .hero { padding: 28px 0 8px; }
+    .hero .wrap { display: grid; gap: 20px; align-items: center; }
+    .kicker { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--golddeep); background: var(--goldsoft); padding: 5px 11px; border-radius: 999px; }
+    .hero h1 { font-size: 25px; font-weight: 800; margin: 12px 0 10px; }
+    .hero h1 em { font-style: normal; background: linear-gradient(transparent 62%, #ffe08a 62%); }
+    .hero p.lead { font-size: 15.5px; color: var(--tx); max-width: 520px; }
+    .hero .ctas { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+    .pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
+    .pills span { font-size: 12.5px; font-weight: 600; background: var(--card); border: 1px solid var(--line); padding: 5px 10px; border-radius: 10px; }
+    .stage { background: linear-gradient(180deg, #eaf6fd 0%, #fff8e6 100%); border: 1px solid var(--line); border-radius: 22px; overflow: hidden; box-shadow: var(--shadow); }
+    .stage svg { display: block; width: 100%; height: auto; }
+
+    /* sections */
+    section.sec { padding: 34px 0 6px; scroll-margin-top: 104px; }
+    .sec-head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+    .num { flex: none; width: 30px; height: 30px; border-radius: 10px; background: var(--ink); color: var(--gold2); display: grid; place-items: center; font-weight: 800; font-size: 13px; }
+    .sub { color: var(--mute); font-size: 14px; margin-bottom: 16px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow); padding: 18px; }
+    .grid2 { display: grid; gap: 14px; }
+    .anim { background: var(--soft); border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; }
+    .anim svg { display: block; width: 100%; height: auto; }
+    .anim.wide svg { max-width: 620px; margin: 0 auto; }
+    .cap { font-size: 12px; color: var(--mute); text-align: center; padding: 6px 10px 10px; }
+
+    .benefits { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+    .benefit { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 13px; font-size: 13.5px; line-height: 1.5; }
+    .benefit .ic { font-size: 20px; display: block; margin-bottom: 4px; }
+
+    .note { font-size: 12.5px; color: var(--mute); margin-top: 10px; }
+    .callout { display: flex; gap: 10px; background: var(--goldsoft); border: 1px solid #f1dc9c; border-radius: 14px; padding: 12px 14px; font-size: 14px; margin-top: 14px; }
+    .callout.red { background: var(--redsoft); border-color: #f6c9c4; }
+    .callout.green { background: var(--greensoft); border-color: #bfe5cc; }
+    .callout .ic { flex: none; font-size: 18px; line-height: 1.4; }
+
+    /* staircase */
+    .stairs { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; align-items: end; height: 230px; padding: 16px 12px 0; }
+    .step { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; position: relative; }
+    .step .pct { font-weight: 800; font-size: 13px; color: var(--ink); margin-bottom: 4px; opacity: 0; transform: translateY(6px); transition: .4s; }
+    .step .bar { width: 100%; height: 0; border-radius: 10px 10px 0 0; background: linear-gradient(180deg, var(--gold2), var(--gold)); transition: height .8s cubic-bezier(.2,.9,.25,1.15); position: relative; }
+    .step:first-child .bar { background: #d9d3c4; }
+    .stairs-x { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; padding: 6px 12px 12px; border-top: 2px solid var(--ink); margin: 0 0 0; }
+    .stairs-x span { font-size: 11px; text-align: center; color: var(--mute); line-height: 1.3; }
+    .in .step .pct { opacity: 1; transform: none; }
+    .in .step .bar { height: var(--h); }
+    .step:nth-child(2) .bar, .step:nth-child(2) .pct { transition-delay: .15s; }
+    .step:nth-child(3) .bar, .step:nth-child(3) .pct { transition-delay: .3s; }
+    .step:nth-child(4) .bar, .step:nth-child(4) .pct { transition-delay: .45s; }
+    .step:nth-child(5) .bar, .step:nth-child(5) .pct { transition-delay: .6s; }
+    .step:nth-child(6) .bar, .step:nth-child(6) .pct { transition-delay: .75s; }
+    .crown { position: absolute; top: -50px; left: 50%; transform: translateX(-50%) scale(0); font-size: 18px; transition: transform .4s 1.4s cubic-bezier(.3,1.6,.5,1); }
+    .in .crown { transform: translateX(-50%) scale(1); animation: bob 2s 1.8s ease-in-out infinite; }
+    @keyframes bob { 50% { translate: 0 -4px; } }
+
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); }
+    th { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--mute); font-weight: 700; }
+    td.r, th.r { text-align: right; }
+    td .save { color: var(--green); font-weight: 700; }
+    tr:last-child td { border-bottom: 0; }
+
+    /* loss cards */
+    .lose { display: grid; gap: 10px; }
+    .lose .card { display: flex; gap: 12px; padding: 14px; }
+    .tag { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--redsoft); color: var(--red); font-weight: 800; display: grid; place-items: center; font-size: 13px; }
+    .lose p { font-size: 14px; margin-top: 2px; }
+
+    /* timeline */
+    .tl { list-style: none; position: relative; margin: 4px 0 0; }
+    .tl li { position: relative; padding: 0 0 14px 38px; font-size: 14.5px; }
+    .tl li::before { content: attr(data-n); position: absolute; left: 0; top: 0; width: 26px; height: 26px; border-radius: 50%; background: var(--goldsoft); color: var(--golddeep); font-weight: 800; font-size: 12.5px; display: grid; place-items: center; border: 1px solid #f1dc9c; }
+    .tl li::after { content: ""; position: absolute; left: 12.5px; top: 28px; bottom: 2px; width: 1px; background: var(--line); }
+    .tl li:last-child::after { display: none; }
+    .check { list-style: none; display: grid; gap: 8px; }
+    .check li { position: relative; padding-left: 32px; font-size: 14px; }
+    .check li::before { content: "✓"; position: absolute; left: 0; top: 1px; width: 22px; height: 22px; border-radius: 50%; background: var(--greensoft); color: var(--green); font-weight: 800; font-size: 12px; display: grid; place-items: center; }
+
+    .ok, .no, .maybe { display: inline-block; font-size: 12.5px; font-weight: 700; padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
+    .ok { background: var(--greensoft); color: var(--green); }
+    .no { background: var(--redsoft); color: var(--red); }
+    .maybe { background: #fff1e0; color: #b25d00; }
+
+    /* calculator */
+    .calc { background: var(--card); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow); overflow: hidden; }
+    .calc-in { padding: 18px; display: grid; gap: 16px; }
+    .calc label { display: block; font-size: 13px; font-weight: 700; color: var(--ink); margin-bottom: 6px; }
+    .money { display: flex; align-items: center; border: 1.5px solid var(--line); border-radius: 12px; background: var(--bg); overflow: hidden; transition: border-color .2s; }
+    .money:focus-within { border-color: var(--gold); }
+    .money span { padding: 0 4px 0 14px; font-weight: 700; color: var(--mute); }
+    .money input { flex: 1; min-width: 0; border: 0; background: transparent; font: 700 17px/1 inherit; font-family: inherit; color: var(--ink); padding: 12px 14px 12px 4px; outline: none; }
+    .rates { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .rates button { border: 1.5px solid var(--line); background: var(--bg); border-radius: 10px; padding: 9px 0; font: 700 14px/1 inherit; font-family: inherit; color: var(--ink); cursor: pointer; transition: .15s; }
+    .rates button.on { background: var(--ink); color: var(--gold2); border-color: var(--ink); }
+    .calc-out { background: var(--soft); border-top: 1px solid var(--line); padding: 18px; }
+    .meter { height: 14px; border-radius: 999px; background: #e9e2d0; overflow: hidden; display: flex; margin: 4px 0 12px; }
+    .meter i { display: block; height: 100%; transition: width .6s cubic-bezier(.2,.9,.25,1); }
+    .meter .pay { background: var(--ink); }
+    .meter .disc { background: linear-gradient(90deg, var(--gold2), var(--gold)); }
+    .legend { display: flex; gap: 14px; font-size: 12px; color: var(--mute); margin-bottom: 10px; }
+    .legend b::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 5px; vertical-align: 0; }
+    .legend .l1::before { background: var(--ink); }
+    .legend .l2::before { background: var(--gold); }
+    .legend b { font-weight: 600; color: var(--mute); }
+    .rows { display: grid; gap: 2px; }
+    .rows div { display: flex; justify-content: space-between; align-items: baseline; padding: 7px 0; font-size: 14px; border-bottom: 1px dashed var(--line); }
+    .rows div:last-child { border: 0; }
+    .rows .big { font-size: 15px; }
+    .rows .big b { font-size: 20px; }
+    .rows .sv b { color: var(--green); }
+
+    /* faq */
+    .faq { display: grid; gap: 8px; }
+    .faq details { background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; transition: box-shadow .2s; }
+    .faq details[open] { box-shadow: var(--shadow); }
+    .faq summary { list-style: none; cursor: pointer; padding: 14px 44px 14px 16px; font-weight: 700; font-size: 14.5px; color: var(--ink); position: relative; }
+    .faq summary::-webkit-details-marker { display: none; }
+    .faq summary::after { content: "+"; position: absolute; right: 14px; top: 50%; translate: 0 -50%; width: 24px; height: 24px; border-radius: 50%; background: var(--goldsoft); color: var(--golddeep); display: grid; place-items: center; font-weight: 700; transition: rotate .25s; }
+    .faq details[open] summary::after { rotate: 45deg; }
+    .faq .ans { padding: 0 16px 14px; font-size: 14px; animation: drop .3s ease; }
+    @keyframes drop { from { opacity: 0; transform: translateY(-4px); } }
+
+    /* final cta */
+    .final { margin: 40px 0 20px; background: var(--ink); color: #e9e4d6; border-radius: 22px; padding: 24px 20px; position: relative; overflow: hidden; }
+    .final h2 { color: #fff; font-size: 20px; }
+    .final h2 span { color: var(--gold2); }
+    .final p { font-size: 14px; margin: 8px 0 16px; max-width: 520px; }
+    .final .shine { position: absolute; right: -40px; top: -40px; width: 180px; height: 180px; border-radius: 50%; background: radial-gradient(circle, rgba(232,185,58,.35), transparent 70%); animation: glow 4s ease-in-out infinite; }
+    @keyframes glow { 50% { transform: scale(1.25); opacity: .6; } }
+    footer { font-size: 12px; color: var(--mute); padding: 10px 0 100px; line-height: 1.6; }
+    footer a { color: var(--mute); }
+
+    .fab { position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 30; width: 54px; height: 54px; border-radius: 50%; background: var(--wa); color: #fff; display: grid; place-items: center; box-shadow: 0 8px 24px rgba(31,168,85,.35); }
+    .fab svg { width: 26px; height: 26px; fill: #fff; }
+    .fab::before { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--wa); animation: ping 2.4s ease-out infinite; }
+    @keyframes ping { from { transform: scale(1); opacity: .7; } to { transform: scale(1.6); opacity: 0; } }
+
+    /* reveal */
+    .rv { opacity: 0; transform: translateY(14px); transition: opacity .6s ease, transform .6s ease; }
+    .rv.in { opacity: 1; transform: none; }
+
+    /* ===== SVG animations ===== */
+    .wheel { transform-box: fill-box; transform-origin: center; animation: spin .7s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .roadline { animation: road .8s linear infinite; }
+    @keyframes road { to { stroke-dashoffset: -40; } }
+    .bounce { animation: carbob .5s ease-in-out infinite alternate; }
+    @keyframes carbob { to { transform: translateY(-1.5px); } }
+    .cloud { animation: drift 14s linear infinite; }
+    .cloud.c2 { animation-duration: 20s; animation-delay: -8s; }
+    @keyframes drift { from { transform: translateX(380px); } to { transform: translateX(-120px); } }
+    .tree { animation: pass 3.2s linear infinite; }
+    .tree.t2 { animation-delay: -1.6s; }
+    @keyframes pass { from { transform: translateX(400px); } to { transform: translateX(-60px); } }
+    .ring { transition: stroke-dashoffset .8s cubic-bezier(.2,.9,.25,1); }
+    .pop { animation: popin .45s cubic-bezier(.3,1.6,.5,1); transform-box: fill-box; transform-origin: center; }
+    @keyframes popin { from { transform: scale(.6); opacity: 0; } }
+    .spark { animation: twinkle 1.8s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    .spark.s2 { animation-delay: .6s; } .spark.s3 { animation-delay: 1.2s; }
+    @keyframes twinkle { 0%,100% { opacity: 0; transform: scale(.4); } 50% { opacity: 1; transform: scale(1); } }
+
+    /* calendar ticks (apa itu) */
+    .yr { opacity: .25; animation: yrOn 7s infinite; }
+    .yr:nth-of-type(2) { animation-delay: .9s; } .yr:nth-of-type(3) { animation-delay: 1.8s; }
+    .yr:nth-of-type(4) { animation-delay: 2.7s; } .yr:nth-of-type(5) { animation-delay: 3.6s; }
+    @keyframes yrOn { 0% { opacity: .25; } 6%, 80% { opacity: 1; } 92%, 100% { opacity: .25; } }
+    .growbadge { transform-box: fill-box; transform-origin: center; animation: grow 7s infinite; }
+    @keyframes grow { 0%, 55% { transform: scale(.7); } 62% { transform: scale(1.12); } 68%, 85% { transform: scale(1); } 95%, 100% { transform: scale(.7); } }
+
+    /* claim drop */
+    .fillbar { transform-box: fill-box; transform-origin: left center; animation: drain 6s infinite; }
+    @keyframes drain { 0%, 38% { transform: scaleX(1); fill: #e0ab2b; } 52%, 86% { transform: scaleX(.02); fill: #d9483f; } 100% { transform: scaleX(1); fill: #e0ab2b; } }
+    .stamp { transform-box: fill-box; transform-origin: center; animation: stamp 6s infinite; opacity: 0; }
+    @keyframes stamp { 0%, 30% { opacity: 0; transform: scale(2.2) rotate(-14deg); } 36% { opacity: 1; transform: scale(1) rotate(-14deg); } 80% { opacity: 1; transform: scale(1) rotate(-14deg); } 88%, 100% { opacity: 0; transform: scale(1) rotate(-14deg); } }
+    .crash { animation: crash 6s infinite; }
+    @keyframes crash { 0%, 26% { transform: translateX(0); } 32% { transform: translateX(42px); } 34% { transform: translateX(36px); } 86% { transform: translateX(36px); } 100% { transform: translateX(0); } }
+    .v55 { animation: v55 6s infinite; } .v0 { animation: v0 6s infinite; opacity: 0; }
+    @keyframes v55 { 0%, 42% { opacity: 1; } 48%, 88% { opacity: 0; } 96%, 100% { opacity: 1; } }
+    @keyframes v0 { 0%, 46% { opacity: 0; } 52%, 86% { opacity: 1; } 92%, 100% { opacity: 0; } }
+    .bang { transform-box: fill-box; transform-origin: center; animation: bang 6s infinite; opacity: 0; }
+    @keyframes bang { 0%, 30% { opacity: 0; transform: scale(.3); } 33% { opacity: 1; transform: scale(1.1); } 42% { opacity: 0; transform: scale(1.3); } 100% { opacity: 0; } }
+
+    /* transfer */
+    .fly { animation: fly 5s infinite cubic-bezier(.5,0,.4,1); }
+    @keyframes fly { 0%, 18% { transform: translate(0, 0); } 50% { transform: translate(105px, -46px); } 78%, 100% { transform: translate(210px, 0); } }
+    .ghost { animation: ghost 5s infinite; }
+    @keyframes ghost { 0%, 18% { opacity: 1; } 30%, 88% { opacity: .35; } 100% { opacity: 1; } }
+    .glow2 { transform-box: fill-box; transform-origin: center; animation: glow2 5s infinite; opacity: 0; }
+    @keyframes glow2 { 0%, 74% { opacity: 0; transform: scale(.6); } 80% { opacity: 1; transform: scale(1.1); } 92% { opacity: 1; transform: scale(1); } 100% { opacity: 0; } }
+    .arcdash { stroke-dasharray: 5 6; animation: road 1s linear infinite; }
+
+    /* family */
+    .pass { animation: pass2 4s infinite ease-in-out; }
+    @keyframes pass2 { 0%, 15% { transform: translateX(0); } 45%, 100% { transform: translateX(62px); } }
+    .passfade { animation: passfade 4s infinite; }
+    @keyframes passfade { 0%, 40% { opacity: 1; } 52%, 86% { opacity: 0; } 100% { opacity: 1; } }
+    .xmark { transform-box: fill-box; transform-origin: center; animation: xm 4s infinite; opacity: 0; }
+    @keyframes xm { 0%, 40% { opacity: 0; transform: scale(.4); } 47% { opacity: 1; transform: scale(1.2); } 52%, 88% { opacity: 1; transform: scale(1); } 96%, 100% { opacity: 0; } }
+
+    /* unused */
+    .fade { animation: fadeout 6s infinite; }
+    @keyframes fadeout { 0%, 15% { opacity: 1; } 75%, 88% { opacity: .3; } 100% { opacity: 1; } }
+    .sand { transform-box: fill-box; transform-origin: bottom; animation: sand 6s infinite linear; }
+    @keyframes sand { 0% { transform: scaleY(1); } 88% { transform: scaleY(.1); } 100% { transform: scaleY(1); } }
+    .sand2 { transform-box: fill-box; transform-origin: bottom; animation: sand2 6s infinite linear; }
+    @keyframes sand2 { 0% { transform: scaleY(.1); } 88% { transform: scaleY(1); } 100% { transform: scaleY(.1); } }
+    .flipcal { animation: flipc 6s infinite steps(1); }
+    .m1 { animation: m1 6s infinite steps(1); } .m2 { animation: m2 6s infinite steps(1); opacity: 0; } .m3 { animation: m3 6s infinite steps(1); opacity: 0; }
+    @keyframes m1 { 0% { opacity: 1; } 30%, 100% { opacity: 0; } }
+    @keyframes m2 { 0% { opacity: 0; } 30% { opacity: 1; } 60%, 100% { opacity: 0; } }
+    @keyframes m3 { 0% { opacity: 0; } 60% { opacity: 1; } 95%, 100% { opacity: 0; } }
+
+    /* phone check */
+    .typed { animation: typed 7s infinite steps(8); }
+    @keyframes typed { 0%, 8% { clip-path: inset(0 100% 0 0); } 38%, 100% { clip-path: inset(0 0 0 0); } }
+    .caret { animation: caret 7s infinite; }
+    @keyframes caret { 0%, 40% { opacity: 1; } 41%, 100% { opacity: 0; } }
+    .tap { transform-box: fill-box; transform-origin: center; animation: tap 7s infinite; opacity: 0; }
+    @keyframes tap { 0%, 40% { opacity: 0; transform: translate(30px, 30px); } 46% { opacity: 1; transform: translate(0, 0); } 50% { transform: scale(.85); } 54% { transform: scale(1); opacity: 1; } 60%, 100% { opacity: 0; } }
+    .btnpress { transform-box: fill-box; transform-origin: center; animation: btnp 7s infinite; }
+    @keyframes btnp { 0%, 48% { transform: scale(1); } 50% { transform: scale(.94); } 53%, 100% { transform: scale(1); } }
+    .result { transform-box: fill-box; transform-origin: top center; animation: res 7s infinite; opacity: 0; }
+    @keyframes res { 0%, 55% { opacity: 0; transform: translateY(10px); } 62%, 92% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+
+    @media (min-width: 760px) {
+      body { font-size: 15.5px; }
+      h2 { font-size: 24px; }
+      .hero { padding: 48px 0 16px; }
+      .hero .wrap { grid-template-columns: 1.05fr 1fr; gap: 36px; }
+      .hero h1 { font-size: 36px; }
+      .grid2 { grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+      .grid2.mid { align-items: center; }
+      .benefits { grid-template-columns: repeat(4, 1fr); }
+      .lose { grid-template-columns: repeat(3, 1fr); }
+      .lose .card { flex-direction: column; }
+      .calc { display: grid; grid-template-columns: 1fr 1fr; }
+      .calc-out { border-top: 0; border-left: 1px solid var(--line); }
+      .stairs { height: 260px; }
+      .stairs-x span { font-size: 12px; }
+      .final { padding: 36px; }
+      .final h2 { font-size: 24px; }
+    }
+    @media (max-width: 380px) {
+      .stairs .step .pct { font-size: 11px; }
+      .stairs-x span { font-size: 10px; }
+      .benefits { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .001s !important; animation-iteration-count: 1 !important; transition-duration: .001s !important; }
+      .rv { opacity: 1; transform: none; }
+    }
+  </style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <!-- side-view car, 120 x 60, colour via --car -->
+    <symbol id="car" viewBox="0 0 120 60">
+      <ellipse cx="61" cy="56" rx="50" ry="3" fill="rgba(0,0,0,.10)"/>
+      <path d="M8 43 Q7 33 18 31 L34 28 L46 16 Q50 12 58 12 L82 12 Q89 12 95 18 L104 28 Q115 30 115 40 L115 44 Q115 47 112 47 L11 47 Q8 47 8 43 Z" fill="var(--car, #c9971c)"/>
+      <path d="M49 18 Q52 15.5 56 15.5 L66 15.5 L66 28 L39 28 Z" fill="#e3f3fc"/>
+      <path d="M70 15.5 L81 15.5 Q87 15.5 91 20 L98 28 L70 28 Z" fill="#e3f3fc"/>
+      <rect x="66" y="15.5" width="4" height="12.5" fill="var(--car, #c9971c)"/>
+      <rect x="108" y="33" width="6" height="4" rx="2" fill="#fff3b0"/>
+      <rect x="9" y="34" width="5" height="4" rx="2" fill="#ff8a7a"/>
+      <rect x="55" y="32" width="8" height="2" rx="1" fill="rgba(0,0,0,.25)"/>
+      <g class="wheel"><circle cx="32" cy="47" r="9" fill="#26231d"/><circle cx="32" cy="47" r="4" fill="#d8d2c4"/><rect x="31.2" y="39" width="1.6" height="16" fill="#8c8578"/></g>
+      <g class="wheel"><circle cx="92" cy="47" r="9" fill="#26231d"/><circle cx="92" cy="47" r="4" fill="#d8d2c4"/><rect x="91.2" y="39" width="1.6" height="16" fill="#8c8578"/></g>
+    </symbol>
+    <symbol id="still" viewBox="0 0 120 60">
+      <ellipse cx="61" cy="56" rx="50" ry="3" fill="rgba(0,0,0,.10)"/>
+      <path d="M8 43 Q7 33 18 31 L34 28 L46 16 Q50 12 58 12 L82 12 Q89 12 95 18 L104 28 Q115 30 115 40 L115 44 Q115 47 112 47 L11 47 Q8 47 8 43 Z" fill="var(--car, #c9971c)"/>
+      <path d="M49 18 Q52 15.5 56 15.5 L66 15.5 L66 28 L39 28 Z" fill="#e3f3fc"/>
+      <path d="M70 15.5 L81 15.5 Q87 15.5 91 20 L98 28 L70 28 Z" fill="#e3f3fc"/>
+      <rect x="66" y="15.5" width="4" height="12.5" fill="var(--car, #c9971c)"/>
+      <rect x="108" y="33" width="6" height="4" rx="2" fill="#fff3b0"/>
+      <rect x="9" y="34" width="5" height="4" rx="2" fill="#ff8a7a"/>
+      <circle cx="32" cy="47" r="9" fill="#26231d"/><circle cx="32" cy="47" r="4" fill="#d8d2c4"/>
+      <circle cx="92" cy="47" r="9" fill="#26231d"/><circle cx="92" cy="47" r="4" fill="#d8d2c4"/>
+    </symbol>
+    <symbol id="person" viewBox="0 0 40 60">
+      <circle cx="20" cy="13" r="9" fill="var(--skin, #f2c9a0)"/>
+      <path d="M4 58 Q4 30 20 30 Q36 30 36 58 Z" fill="var(--shirt, #c9971c)"/>
+    </symbol>
+  </defs>
+</svg>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../"><i>F</i>FENDI · TEAM SHAH</a>
+    <a class="btn btn-wa btn-sm" data-wa="Hai Fendi, saya nak tanya pasal NCD kereta." href="#">
+      <svg class="wa-ic" viewBox="0 0 24 24"><use href="#waicon"/></svg>Tanya Fendi</a>
+  </div>
+</header>
+<nav class="nav" aria-label="Bahagian">
+  <div class="wrap">
+    <a href="#apa">Apa itu NCD</a>
+    <a href="#jadual">Jadual kadar</a>
+    <a href="#hilang">Bila NCD hilang</a>
+    <a href="#pindah">Pindah kereta baharu</a>
+    <a href="#keluarga">Ahli keluarga</a>
+    <a href="#taguna">Tak digunakan</a>
+    <a href="#semak">Semak sendiri</a>
+    <a href="#kira">Kalkulator</a>
+    <a href="#faq">Soalan lazim</a>
+  </div>
+</nav>
+
+<main>
+  <!-- HERO -->
+  <section class="hero">
+    <div class="wrap">
+      <div class="rv">
+        <span class="kicker">🛡️ Panduan NCD Kereta</span>
+        <h1>NCD: diskaun insurans sebab awak <em>tak buat claim</em></h1>
+        <p class="lead">No Claim Discount (NCD) ialah ganjaran untuk pemandu yang ada rekod tanpa tuntutan. Makin lama tak claim, makin besar diskaun premium insurans, sampai <b>55%</b>.</p>
+        <div class="ctas">
+          <a class="btn btn-gold" href="#kira">🧮 Kira jimat saya</a>
+          <a class="btn btn-ghost" href="#pindah">Pindah NCD ke kereta baharu →</a>
+        </div>
+        <div class="pills">
+          <span>✅ Maksimum 55%</span>
+          <span>🚗 Boleh pindah, ikut syarat</span>
+          <span>🔍 Semak sendiri online</span>
+        </div>
+      </div>
+      <div class="stage rv">
+        <svg viewBox="0 0 360 230" role="img" aria-label="Animasi kereta berjalan sementara kadar NCD naik dari 0% ke 55%">
+          <circle cx="300" cy="44" r="20" fill="#ffd866"/>
+          <circle cx="300" cy="44" r="30" fill="#ffd866" opacity=".25"/>
+          <g class="cloud"><ellipse cx="0" cy="40" rx="24" ry="9" fill="#fff"/><ellipse cx="14" cy="33" rx="14" ry="10" fill="#fff"/></g>
+          <g class="cloud c2"><ellipse cx="0" cy="70" rx="18" ry="7" fill="#fff"/><ellipse cx="10" cy="64" rx="10" ry="8" fill="#fff"/></g>
+          <path d="M0 168 Q90 140 180 160 T360 150 L360 180 L0 180 Z" fill="#cfe9c4"/>
+          <g class="tree"><rect x="0" y="140" width="4" height="22" fill="#9b7b4c"/><circle cx="2" cy="134" r="12" fill="#8fcf7e"/></g>
+          <g class="tree t2"><rect x="0" y="146" width="3" height="18" fill="#9b7b4c"/><circle cx="1.5" cy="141" r="9" fill="#a6dc95"/></g>
+          <rect x="0" y="176" width="360" height="54" fill="#4a463d"/>
+          <line class="roadline" x1="0" y1="203" x2="360" y2="203" stroke="#ffe59a" stroke-width="3" stroke-dasharray="20 20"/>
+          <g class="bounce"><use href="#car" x="40" y="128" width="130" height="65" style="--car:#e0ab2b"/></g>
+
+          <!-- NCD badge -->
+          <g transform="translate(250 118)">
+            <circle r="46" fill="#fff" stroke="#f1e3bf" stroke-width="2"/>
+            <circle r="38" fill="none" stroke="#f3ead2" stroke-width="7"/>
+            <circle id="heroRing" class="ring" r="38" fill="none" stroke="#e0ab2b" stroke-width="7" stroke-linecap="round" stroke-dasharray="238.8" stroke-dashoffset="238.8" transform="rotate(-90)"/>
+            <text id="heroPct" y="6" text-anchor="middle" font-size="21" font-weight="800" fill="#1f1c16" font-family="Plus Jakarta Sans, sans-serif">0%</text>
+            <text y="-13" text-anchor="middle" font-size="8.5" font-weight="700" fill="#8f6a0c" letter-spacing="1" font-family="Plus Jakarta Sans, sans-serif">NCD</text>
+            <text id="heroYr" y="22" text-anchor="middle" font-size="8" font-weight="600" fill="#7a7466" font-family="Plus Jakarta Sans, sans-serif">Tahun pertama</text>
+          </g>
+          <path class="spark" d="M300 70 l2 6 6 2 -6 2 -2 6 -2 -6 -6 -2 6 -2z" fill="#e0ab2b"/>
+          <path class="spark s2" d="M205 92 l1.5 4 4 1.5 -4 1.5 -1.5 4 -1.5 -4 -4 -1.5 4 -1.5z" fill="#e0ab2b"/>
+          <path class="spark s3" d="M318 160 l1.5 4 4 1.5 -4 1.5 -1.5 4 -1.5 -4 -4 -1.5 4 -1.5z" fill="#e0ab2b"/>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- 1. APA ITU -->
+  <section class="sec" id="apa">
+    <div class="wrap">
+      <div class="sec-head rv"><span class="num">1</span><h2>Apa itu NCD?</h2></div>
+      <p class="sub rv">Senang cerita: hadiah dari syarikat insurans sebab awak jaga rekod.</p>
+      <div class="grid2 mid">
+        <div class="card rv">
+          <p><b>NCD (No Claim Discount)</b> atau <b>Diskaun Tanpa Tuntutan</b> ialah diskaun yang syarikat insurans beri kepada pemilik kenderaan yang <b>tidak membuat tuntutan</b> yang menjejaskan kelayakan NCD sepanjang tempoh perlindungan.</p>
+          <p style="margin-top:10px">Tujuannya mudah: <b>beri ganjaran</b> kepada pemilik kenderaan yang ada rekod tanpa tuntutan.</p>
+        </div>
+        <div class="anim rv">
+          <svg viewBox="0 0 340 150" role="img" aria-label="Setiap tahun tanpa claim ditanda, lencana NCD membesar">
+            <g font-family="Plus Jakarta Sans, sans-serif">
+              <g transform="translate(18 40)">
+                <g class="yr"><rect width="40" height="44" rx="8" fill="#fff" stroke="#e7dcc0"/><rect width="40" height="12" rx="6" fill="#e0ab2b"/><text x="20" y="34" text-anchor="middle" font-size="13" font-weight="800" fill="#1f9d55">✓</text><text x="20" y="60" text-anchor="middle" font-size="9" fill="#7a7466">Thn 1</text></g>
+                <g class="yr" transform="translate(46 0)"><rect width="40" height="44" rx="8" fill="#fff" stroke="#e7dcc0"/><rect width="40" height="12" rx="6" fill="#e0ab2b"/><text x="20" y="34" text-anchor="middle" font-size="13" font-weight="800" fill="#1f9d55">✓</text><text x="20" y="60" text-anchor="middle" font-size="9" fill="#7a7466">Thn 2</text></g>
+                <g class="yr" transform="translate(92 0)"><rect width="40" height="44" rx="8" fill="#fff" stroke="#e7dcc0"/><rect width="40" height="12" rx="6" fill="#e0ab2b"/><text x="20" y="34" text-anchor="middle" font-size="13" font-weight="800" fill="#1f9d55">✓</text><text x="20" y="60" text-anchor="middle" font-size="9" fill="#7a7466">Thn 3</text></g>
+                <g class="yr" transform="translate(138 0)"><rect width="40" height="44" rx="8" fill="#fff" stroke="#e7dcc0"/><rect width="40" height="12" rx="6" fill="#e0ab2b"/><text x="20" y="34" text-anchor="middle" font-size="13" font-weight="800" fill="#1f9d55">✓</text><text x="20" y="60" text-anchor="middle" font-size="9" fill="#7a7466">Thn 4</text></g>
+                <g class="yr" transform="translate(184 0)"><rect width="40" height="44" rx="8" fill="#fff" stroke="#e7dcc0"/><rect width="40" height="12" rx="6" fill="#e0ab2b"/><text x="20" y="34" text-anchor="middle" font-size="13" font-weight="800" fill="#1f9d55">✓</text><text x="20" y="60" text-anchor="middle" font-size="9" fill="#7a7466">Thn 5</text></g>
+              </g>
+              <text x="132" y="26" text-anchor="middle" font-size="10" font-weight="700" fill="#7a7466">Tahun tanpa claim</text>
+              <g transform="translate(290 62)"><g class="growbadge">
+                <path d="M0 -36 L30 -24 L30 4 Q30 26 0 38 Q-30 26 -30 4 L-30 -24 Z" fill="#e0ab2b"/>
+                <path d="M0 -29 L23 -19 L23 3 Q23 20 0 30 Q-23 20 -23 3 L-23 -19 Z" fill="#fff6dc"/>
+                <text y="2" text-anchor="middle" font-size="14" font-weight="800" fill="#1f1c16">55%</text>
+                <text y="14" text-anchor="middle" font-size="7" font-weight="700" fill="#8f6a0c">NCD</text>
+              </g></g>
+            </g>
+          </svg>
+          <div class="cap">Setiap tahun tanpa claim = diskaun naik</div>
+        </div>
+      </div>
+      <div class="benefits">
+        <div class="benefit rv"><span class="ic">💸</span>Kurangkan <b>premium asas</b> insurans</div>
+        <div class="benefit rv"><span class="ic">🔁</span>Jimat setiap kali <b>renew</b> insurans</div>
+        <div class="benefit rv"><span class="ic">🚗</span>Boleh <b>pindah ke kereta baharu</b> milik pemegang polisi sama, ikut syarat</div>
+        <div class="benefit rv"><span class="ic">🏆</span>Kadar maksimum kereta persendirian: <b>55%</b></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. JADUAL -->
+  <section class="sec" id="jadual">
+    <div class="wrap">
+      <div class="sec-head rv"><span class="num">2</span><h2>Jadual kadar NCD kereta</h2></div>
+      <p class="sub rv">Jadual standard kereta persendirian di Malaysia. Naik setiap tahun tanpa tuntutan.</p>
+      <div class="grid2">
+        <div class="anim rv" id="stairsBox">
+          <div class="stairs">
+            <div class="step"><span class="pct">0%</span><i class="bar" style="--h:4%"></i></div>
+            <div class="step"><span class="pct">25%</span><i class="bar" style="--h:38%"></i></div>
+            <div class="step"><span class="pct">30%</span><i class="bar" style="--h:48%"></i></div>
+            <div class="step"><span class="pct">38.33%</span><i class="bar" style="--h:62%"></i></div>
+            <div class="step"><span class="pct">45%</span><i class="bar" style="--h:74%"></i></div>
+            <div class="step"><span class="pct">55%</span><i class="bar" style="--h:88%"><span class="crown">👑</span></i></div>
+          </div>
+          <div class="stairs-x">
+            <span>Tahun pertama</span><span>Selepas 1 thn</span><span>Selepas 2 thn</span><span>Selepas 3 thn</span><span>Selepas 4 thn</span><span>5 thn &amp; ke atas</span>
+          </div>
+        </div>
+        <div class="card rv" style="padding:6px 14px">
+          <table>
+            <thead><tr><th>Tempoh tanpa tuntutan</th><th class="r">NCD</th><th class="r">Jimat*</th></tr></thead>
+            <tbody>
+              <tr><td>Tahun pertama</td><td class="r"><b>0%</b></td><td class="r">–</td></tr>
+              <tr><td>Selepas 1 tahun</td><td class="r"><b>25%</b></td><td class="r"><span class="save">RM375</span></td></tr>
+              <tr><td>Selepas 2 tahun</td><td class="r"><b>30%</b></td><td class="r"><span class="save">RM450</span></td></tr>
+              <tr><td>Selepas 3 tahun</td><td class="r"><b>38.33%</b></td><td class="r"><span class="save">RM574.95</span></td></tr>
+              <tr><td>Selepas 4 tahun</td><td class="r"><b>45%</b></td><td class="r"><span class="save">RM675</span></td></tr>
+              <tr><td>Selepas 5 tahun &amp; seterusnya</td><td class="r"><b>55%</b></td><td class="r"><span class="save">RM825</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <p class="note rv">*Contoh jika premium asas insurans <b>RM1,500</b>. Kiraan berdasarkan premium asas sahaja, tidak termasuk cukai, add-on dan caj lain.</p>
+    </div>
+  </section>
+
+  <!-- 3. HILANG -->
+  <section class="sec" id="hilang">
+    <div class="wrap">
+      <div class="sec-head rv"><span class="num">3</span><h2>Situasi yang boleh buat NCD hilang</h2></div>
+      <p class="sub rv">Antara situasi yang boleh buat NCD terjejas atau kembali ke 0%.</p>
+      <div class="anim wide rv" style="margin-bottom:14px">
+        <svg viewBox="0 0 360 150" role="img" aria-label="Kereta berlanggar, cop CLAIM, bar NCD jatuh dari 55% ke 0%">
+          <g font-family="Plus Jakarta Sans, sans-serif">
+            <rect x="0" y="92" width="360" height="58" fill="#ece5d4"/>
+            <g class="crash"><use href="#car" x="16" y="52" width="100" height="50" style="--car:#e0ab2b"/></g>
+            <rect x="150" y="62" width="10" height="32" rx="3" fill="#9b958a"/>
+            <rect x="140" y="58" width="30" height="8" rx="3" fill="#d9483f"/>
+            <g transform="translate(140 60)"><g class="bang"><path d="M0 -16 L5 -5 L16 -8 L8 2 L15 12 L3 8 L0 18 L-4 8 L-15 12 L-8 2 L-16 -8 L-5 -5 Z" fill="#ffcf3f" stroke="#d9483f" stroke-width="1.5"/></g></g>
+            <text x="192" y="36" font-size="10" font-weight="700" fill="#7a7466">KADAR NCD</text>
+            <rect x="192" y="44" width="148" height="18" rx="9" fill="#ece5d4"/>
+            <rect class="fillbar" x="192" y="44" width="148" height="18" rx="9" fill="#e0ab2b"/>
+            <text class="v55" x="266" y="90" text-anchor="middle" font-size="24" font-weight="800" fill="#1f1c16">55%</text>
+            <text class="v0" x="266" y="90" text-anchor="middle" font-size="24" font-weight="800" fill="#d9483f">0%</text>
+            <g transform="translate(266 120)"><g class="stamp"><rect x="-44" y="-14" width="88" height="28" rx="6" fill="none" stroke="#d9483f" stroke-width="3"/><text y="6" text-anchor="middle" font-size="15" font-weight="800" fill="#d9483f" letter-spacing="2">CLAIM</text></g></g>
+          </g>
+        </svg>
+        <div class="cap">Satu tuntutan yang menjejaskan NCD boleh bawa kadar balik ke 0%</div>
+      </div>
+      <div class="lose">
+        <div class="card rv"><span class="tag">A</span><div><h3>Own Damage Claim</h3><p>Pemilik buat tuntutan kerosakan kenderaan sendiri di bawah polisi komprehensif akibat kemalangan yang menjejaskan NCD.</p></div></div>
+        <div class="card rv"><span class="tag">B</span><div><h3>Tuntutan pihak ketiga</h3><p>Pihak lain buat tuntutan terhadap polisi insurans awak, dan tuntutan itu menjejaskan kelayakan NCD.</p></div></div>
+        <div class="card rv"><span class="tag">C</span><div><h3>Claim cermin tanpa perlindungan tambahan</h3><p>Kalau claim cermin dibuat melalui polisi utama <b>tanpa</b> perlindungan windscreen tambahan, NCD boleh terjejas.</p></div></div>
+      </div>
+      <div class="callout rv"><span class="ic">⚠️</span><div><b>Penting:</b> bukan semua tuntutan buat NCD hilang. Ia bergantung pada jenis tuntutan, keadaan kemalangan dan terma polisi.</div></div>
+    </div>
+  </section>
+
+  <!-- 4. PINDAH -->
+  <section class="sec" id="pindah">
+    <div class="wrap">
+      <div class="sec-head rv"><span class="num">4</span><h2>Boleh pindah NCD ke kereta baharu?</h2></div>
+      <p class="sub rv"><span class="ok">YA, BOLEH</span> &nbsp;tertakluk kepada syarat.</p>
+      <div class="anim wide rv" style="margin-bottom:14px">
+        <svg viewBox="0 0 360 160" role="img" aria-label="Lencana NCD 55% terbang dari Myvi lama ke Alza baharu">
+          <g font-family="Plus Jakarta Sans, sans-serif">
+            <rect x="0" y="122" width="360" height="38" fill="#ece5d4"/>
+            <g class="ghost"><use href="#still" x="16" y="74" width="110" height="55" style="--car:#9aa4ad"/></g>
+            <use href="#still" x="226" y="70" width="122" height="61" style="--car:#e0ab2b"/>
+            <text x="71" y="150" text-anchor="middle" font-size="10" font-weight="700" fill="#7a7466">Myvi (lama)</text>
+            <text x="287" y="150" text-anchor="middle" font-size="10" font-weight="700" fill="#1f1c16">Alza (baharu)</text>
+            <path class="arcdash" d="M72 58 Q177 2 282 58" fill="none" stroke="#e0ab2b" stroke-width="2"/>
+            <g transform="translate(287 98)"><g class="glow2"><circle r="44" fill="#ffe08a" opacity=".35"/></g></g>
+            <g class="fly"><g transform="translate(72 58)">
+              <circle r="21" fill="#1f1c16"/><circle r="17" fill="none" stroke="#e0ab2b" stroke-width="2"/>
+              <text y="2" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">55%</text>
+              <text y="11" text-anchor="middle" font-size="5.5" font-weight="700" fill="#e8b93a" letter-spacing=".5">NCD</text>
+            </g></g>
+          </g>
+        </svg>
+        <div class="cap">Pemegang polisi sama → NCD boleh dibawa ke kereta baharu</div>
+      </div>
+      <div class="grid2">
+        <div class="card rv">
+          <h3 style="margin-bottom:12px">Contoh situasi</h3>
+          <ol class="tl">
+            <li data-n="1">Awak ada <b>Perodua Myvi</b> dengan NCD <b>55%</b>.</li>
+            <li data-n="2">Awak bercadang beli <b>Perodua Alza</b> baharu.</li>
+            <li data-n="3">Awak nak guna NCD 55% dari Myvi untuk insurans Alza.</li>
+            <li data-n="4">Awak boleh <b>mohon pemindahan</b> NCD tersebut.</li>
+          </ol>
+        </div>
+        <div class="card rv">
+          <h3 style="margin-bottom:12px">Syarat pemindahan NCD</h3>
+          <ul class="check">
+            <li>Pemegang polisi kereta lama dan kereta baharu mestilah <b>individu yang sama</b>.</li>
+            <li>NCD mestilah <b>sah</b> dan boleh disahkan.</li>
+            <li>NCD perlu <b>dikeluarkan</b> dari polisi kereta lama.</li>
+            <li>Proses pemindahan dibuat melalui <b>syarikat insurans</b>.</li>
+            <li>NCD yang sama <b>tak boleh</b> guna pada dua kenderaan serentak.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. KELUARGA -->
+  <section class="sec" id="keluarga">
+    <div class="wrap">
+      <div class="sec-head rv"><span class="num">5</span><h2>Boleh pindah NCD antara ahli keluarga?</h2></div>
+      <p class="sub rv">Secara umumnya <b>tidak boleh</b> sesuka hati, sebab NCD terikat kepada kelayakan pemegang polisi.</p>
+      <div class="grid2 mid">
+        <div class="anim rv">
+          <svg viewBox="0 0 300 140" role="img" aria-label="NCD suami tidak boleh terus dipindah kepada isteri">
+            <g font-family="Plus Jakarta Sans, sans-serif">
+              <use href="#person" x="40" y="34" width="50" height="76" style="--shirt:#3d6fb6"/>
+              <use href="#person" x="210" y="34" width="50" height="76" style="--shirt:#d16b8f;--skin:#efc29a"/>
+              <text x="65" y="128" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1f1c16">Suami</text>
+              <text x="235" y="128" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1f1c16">Isteri</text>
+              <line x1="104" y1="62" x2="196" y2="62" stroke="#d7cdb5" stroke-width="2" stroke-dasharray="4 5" class="roadline"/>
+              <g class="pass"><g class="passfade" transform="translate(96 62)">
+                <circle r="16" fill="#1f1c16"/><text y="4" text-anchor="middle" font-size="9.5" font-weight="800" fill="#e8b93a">NCD</text>
+              </g></g>
+              <g transform="translate(178 62)"><g class="xmark"><circle r="17" fill="#d9483f"/><path d="M-6 -6 L6 6 M6 -6 L-6 6" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></g></g>
+            </g>
+          </svg>
+          <div class="cap">Kereta lama atas nama suami → NCD tak boleh terus guna untuk kereta baharu atas nama isteri</div>
+        </div>
+        <div class="card rv" style="padding:6px 14px">
+          <table>
+            <thead><tr><th>Situasi</th><th class="r">Kelayakan</th></tr></thead>
+            <tbody>
+              <tr><td>Suami kepada isteri</td><td class="r"><span class="maybe">Tidak secara biasa</span></td></tr>
+              <tr><td>Isteri kepada suami</td><td class="r"><span class="maybe">Tidak secara biasa</span></td></tr>
+              <tr><td>Bapa kepada anak</td><td class="r"><span class="no">Tidak</span></td></tr>
+              <tr><td>Anak kepada bapa</td><td class="r"><span class="no">Tidak</span></td></tr>
+              <tr><td>Kereta lama → kereta baharu, pemilik sama</td><td class="r"><span class="ok">Boleh</span></td></tr>
+              <tr><td>Tukar syarikat insurans, pemegang polisi sama</td><td class="r"><span class="ok">Boleh</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. TAK GUNA -->
+  <section class="sec" id="taguna">
+    <div class="wrap">
+      <div class="sec-head rv"><span class="num">6</span><h2>Apa jadi kalau NCD tak digunakan?</h2></div>
+      <p class="sub rv">Ramai tak tahu: NCD yang lama tak digunakan boleh <b>berkurang</b> ikut tempoh ia tak digunakan.</p>
+      <div class="grid2 mid">
+        <div class="anim rv">
+          <svg viewBox="0 0 300 140" role="img" aria-label="Kereta dijual, masa berlalu, lencana NCD makin pudar">
+            <g font-family="Plus Jakarta Sans, sans-serif">
+              <rect x="0" y="106" width="300" height="34" fill="#ece5d4"/>
+              <use href="#still" x="14" y="62" width="96" height="48" style="--car:#9aa4ad"/>
+              <g transform="translate(46 50) rotate(-8)"><rect x="-4" y="-12" width="52" height="20" rx="4" fill="#d9483f"/><text x="22" y="2" text-anchor="middle" font-size="9" font-weight="800" fill="#fff">DIJUAL</text></g>
+              <!-- hourglass -->
+              <g transform="translate(150 40)">
+                <path d="M-16 0 H16 M-16 56 H16" stroke="#8f6a0c" stroke-width="3" stroke-linecap="round"/>
+                <path d="M-12 2 Q-12 20 0 28 Q12 20 12 2 Z M-12 54 Q-12 36 0 28 Q12 36 12 54 Z" fill="#fff" stroke="#c9b98f" stroke-width="1.5"/>
+                <rect class="sand" x="-9" y="6" width="18" height="16" fill="#e8b93a"/>
+                <rect class="sand2" x="-9" y="36" width="18" height="16" fill="#e8b93a"/>
+              </g>
+              <g class="fade" transform="translate(240 66)">
+                <path d="M0 -36 L30 -24 L30 4 Q30 26 0 38 Q-30 26 -30 4 L-30 -24 Z" fill="#e0ab2b"/>
+                <path d="M0 -29 L23 -19 L23 3 Q23 20 0 30 Q-23 20 -23 3 L-23 -19 Z" fill="#fff6dc"/>
+                <text y="2" text-anchor="middle" font-size="12" font-weight="800" fill="#1f1c16">NCD</text>
+                <text y="14" text-anchor="middle" font-size="12" font-weight="800" fill="#8f6a0c">?</text>
+              </g>
+              <text x="150" y="128" text-anchor="middle" font-size="10" font-weight="700" fill="#7a7466">masa berlalu…</text>
+            </g>
+          </svg>
+          <div class="cap">Lama tak guna → kadar boleh berkurang ikut peraturan</div>
+        </div>
+        <div class="card rv">
+          <h3 style="margin-bottom:12px">Contohnya</h3>
+          <ol class="tl">
+            <li data-n="1">Awak jual kereta lama.</li>
+            <li data-n="2">Awak tak beli kereta baharu dalam masa terdekat.</li>
+            <li data-n="3">NCD awak tidak digunakan.</li>
+            <li data-n="4">Kadar NCD boleh berkurang ikut tempoh dan peraturan yang ditetapkan.</li>
+          </ol>
+          <div class="callout green" style="margin-top:4px"><span class="ic">💡</span><div><b>Tip:</b> semak status NCD dulu sebelum rancang beli kereta baharu.</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. SEMAK -->
+  <section class="sec" id="semak">
+    <div class="wrap">
+      <div class="sec-head rv"><span class="num">7</span><h2>Macam mana nak semak NCD sendiri?</h2></div>
+      <p class="sub rv">Boleh semak sendiri melalui platform <b>MyCarInfo</b>. Elok semak dulu sebelum mohon pindah ke kereta baharu.</p>
+      <div class="grid2 mid">
+        <div class="anim rv" style="background:linear-gradient(180deg,#eaf6fd,#fbf6ea)">
+          <svg viewBox="0 0 300 220" role="img" aria-label="Ilustrasi telefon menyemak kadar NCD">
+            <g font-family="Plus Jakarta Sans, sans-serif">
+              <rect x="95" y="10" width="110" height="200" rx="18" fill="#1f1c16"/>
+              <rect x="101" y="20" width="98" height="180" rx="12" fill="#fff"/>
+              <rect x="135" y="14" width="30" height="4" rx="2" fill="#3a362d"/>
+              <text x="150" y="42" text-anchor="middle" font-size="9" font-weight="800" fill="#1f1c16">Semakan NCD</text>
+              <rect x="110" y="54" width="80" height="20" rx="6" fill="#f6f2e7" stroke="#e7dcc0"/>
+              <text class="typed" x="116" y="68" font-size="9" font-weight="700" fill="#1f1c16" letter-spacing=".5">ABC 1234</text>
+              <rect class="caret" x="160" y="58" width="1.2" height="12" fill="#1f1c16"/>
+              <g class="btnpress"><rect x="110" y="82" width="80" height="20" rx="10" fill="#e0ab2b"/><text x="150" y="95.5" text-anchor="middle" font-size="8.5" font-weight="800" fill="#1f1c16">SEMAK</text></g>
+              <g class="result">
+                <rect x="110" y="112" width="80" height="62" rx="10" fill="#e7f6ec" stroke="#bfe5cc"/>
+                <text x="150" y="128" text-anchor="middle" font-size="7.5" font-weight="700" fill="#1f9d55">Kadar NCD semasa</text>
+                <text x="150" y="152" text-anchor="middle" font-size="20" font-weight="800" fill="#1f1c16">55%</text>
+                <text x="150" y="166" text-anchor="middle" font-size="6.5" fill="#7a7466">contoh paparan</text>
+              </g>
+              <g transform="translate(168 98)"><g class="tap"><circle r="9" fill="rgba(31,28,22,.25)"/><circle r="4" fill="#1f1c16"/></g></g>
+            </g>
+          </svg>
+          <div class="cap">Ilustrasi sahaja, paparan sebenar mungkin berbeza</div>
+        </div>
+        <div class="card rv">
+          <ol class="tl">
+            <li data-n="1">Buka pautan semakan MyCarInfo di bawah.</li>
+            <li data-n="2">Isi maklumat yang diminta di laman tersebut.</li>
+            <li data-n="3">Lihat kadar NCD semasa awak.</li>
+            <li data-n="4">Ada soalan? WhatsApp Fendi, kita semak sama-sama.</li>
+          </ol>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px">
+            <a class="btn btn-gold" href="https://www.mycarinfo.com.my/ncdcheck/online" target="_blank" rel="noopener">🔍 Semak NCD di MyCarInfo ↗</a>
+          </div>
+          <p class="note" style="word-break:break-all">mycarinfo.com.my/ncdcheck/online</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. KALKULATOR -->
+  <section class="sec" id="kira">
+    <div class="wrap">
+      <div class="sec-head rv"><span class="num">8</span><h2>Kalkulator NCD</h2></div>
+      <p class="sub rv">Kira anggaran berapa awak boleh jimat ikut kadar NCD.</p>
+      <div class="calc rv">
+        <div class="calc-in">
+          <div>
+            <label for="prem">Premium asas insurans</label>
+            <div class="money"><span>RM</span><input id="prem" type="text" inputmode="decimal" autocomplete="off" value="1,500" aria-describedby="premHelp" /></div>
+            <p class="note" id="premHelp" style="margin-top:6px">Premium sebelum NCD, cukai dan add-on.</p>
+          </div>
+          <div>
+            <label>Kadar NCD</label>
+            <div class="rates" id="rates">
+              <button type="button" data-r="0">0%</button>
+              <button type="button" data-r="25">25%</button>
+              <button type="button" data-r="30">30%</button>
+              <button type="button" data-r="38.33">38.33%</button>
+              <button type="button" data-r="45">45%</button>
+              <button type="button" data-r="55" class="on">55%</button>
+            </div>
+          </div>
+          <p class="note" style="margin:0">Formula: Diskaun = Premium asas × Kadar NCD ÷ 100. Premium selepas NCD = Premium asas − Diskaun.</p>
+        </div>
+        <div class="calc-out" aria-live="polite">
+          <div class="legend"><b class="l1">Awak bayar</b><b class="l2">Awak jimat</b></div>
+          <div class="meter"><i class="pay" id="mPay" style="width:45%"></i><i class="disc" id="mDisc" style="width:55%"></i></div>
+          <div class="rows">
+            <div><span>Premium asal</span><b id="oPrem">RM1,500.00</b></div>
+            <div><span>Kadar NCD</span><b id="oRate">55%</b></div>
+            <div class="sv"><span>Jumlah jimat</span><b id="oSave">RM825.00</b></div>
+            <div class="big"><span>Premium selepas NCD</span><b id="oAfter">RM675.00</b></div>
+          </div>
+          <a class="btn btn-wa" style="width:100%;margin-top:14px" id="calcWa" href="#">
+            <svg class="wa-ic" viewBox="0 0 24 24"><use href="#waicon"/></svg>Hantar kiraan ini kepada Fendi</a>
+          <p class="note">Anggaran berdasarkan premium asas sahaja. Premium sebenar bergantung kepada penilaian syarikat insurans dan perlindungan yang dipilih.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9. FAQ -->
+  <section class="sec" id="faq">
+    <div class="wrap">
+      <div class="sec-head rv"><span class="num">9</span><h2>Soalan lazim</h2></div>
+      <p class="sub rv">Tekan soalan untuk tengok jawapan.</p>
+      <div class="faq rv">
+        <details><summary>Kereta baharu automatik dapat NCD 55%?</summary><div class="ans"><b>Tidak.</b> Kereta baharu biasanya bermula dengan NCD 0%, kecuali pemilik ada NCD sedia ada yang layak dipindahkan.</div></details>
+        <details><summary>Boleh saya pindah NCD kereta lama ke kereta baharu?</summary><div class="ans"><b>Boleh</b>, kalau memenuhi syarat pemindahan dan pemegang polisi adalah individu yang sama.</div></details>
+        <details><summary>Kalau kereta lama dah dijual, masih boleh guna NCD?</summary><div class="ans"><b>Boleh.</b> Awak perlu uruskan pengeluaran NCD melalui syarikat insurans.</div></details>
+        <details><summary>Kalau berlaku kemalangan, adakah NCD terus hilang?</summary><div class="ans"><b>Tidak semestinya.</b> Ia bergantung kepada jenis tuntutan, pihak yang bersalah dan syarat polisi.</div></details>
+        <details><summary>Kalau saya tukar syarikat insurans, NCD hilang?</summary><div class="ans"><b>Tidak.</b> NCD boleh dibawa ke syarikat insurans lain, tertakluk kepada pengesahan rekod.</div></details>
+        <details><summary>Boleh saya guna NCD suami untuk kereta isteri?</summary><div class="ans">Secara umumnya <b>tidak</b>, sebab pemegang polisi berbeza.</div></details>
+        <details><summary>Berapa kadar maksimum NCD kereta?</summary><div class="ans">Kadar maksimum untuk kereta persendirian ialah <b>55%</b>.</div></details>
+        <details><summary>Boleh satu NCD guna untuk dua kereta?</summary><div class="ans"><b>Tidak.</b> Satu kelayakan NCD tak boleh digunakan serentak pada dua polisi kenderaan.</div></details>
+        <details><summary>Kalau NCD saya 55%, berapa banyak boleh jimat?</summary><div class="ans">Awak dapat diskaun 55% daripada premium asas yang layak dikenakan NCD. Jumlah sebenar bergantung pada premium dan perlindungan yang dipilih. Cuba <a href="#kira">kalkulator di atas</a>.</div></details>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <div class="final rv">
+      <span class="shine"></span>
+      <h2>Nak beli Perodua baharu &amp; <span>bawa NCD lama?</span></h2>
+      <p>WhatsApp Fendi. Kita semak NCD awak, terangkan langkah pindah ke kereta baharu, dan kira bulanan sekali.</p>
+      <a class="btn btn-wa" data-wa="Hai Fendi, saya nak beli Perodua baharu dan nak tanya pasal pindah NCD kereta lama." href="#">
+        <svg class="wa-ic" viewBox="0 0 24 24"><use href="#waicon"/></svg>WhatsApp Fendi</a>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><b style="color:var(--ink)">FENDI</b> · Pakar Loan Anda · Team Shah Mahpob · seluruh Malaysia · <a href="../">Laman utama</a></p>
+    <p style="margin-top:6px">Maklumat di laman ini ialah panduan umum tentang NCD kereta persendirian. Terma sebenar bergantung kepada syarikat insurans, polisi awak dan garis panduan PIAM terkini. Sila sahkan dengan syarikat insurans sebelum membuat keputusan. Bukan laman rasmi Perodua, PIAM atau MyCarInfo.</p>
+  </div>
+</footer>
+
+<a class="fab" data-wa="Hai Fendi, saya nak tanya pasal NCD kereta." href="#" aria-label="WhatsApp Fendi">
+  <svg viewBox="0 0 24 24"><use href="#waicon"/></svg>
+</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="waicon" viewBox="0 0 24 24"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21c5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2Zm0 18.15a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.23 8.23 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24 4.54 0 8.24 3.7 8.24 8.24 0 4.54-3.7 8.24-8.24 8.24Zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.01-.38.11-.51.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.22.25-.86.85-.86 2.07s.89 2.4 1.01 2.56c.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.11-.22-.17-.47-.29Z"/></symbol>
+</svg>
+
+<script>
+  const WA = "60189038194"; // nombor WhatsApp (format 60…, tanpa + dan sengkang)
+  const waLink = (msg) => `https://wa.me/${WA}?text=${encodeURIComponent(msg)}`;
+  document.querySelectorAll("[data-wa]").forEach(a => { a.href = waLink(a.dataset.wa); a.target = "_blank"; a.rel = "noopener"; });
+
+  // reveal on scroll
+  const io = new IntersectionObserver((es) => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .15 });
+  document.querySelectorAll(".rv").forEach(el => io.observe(el));
+
+  // active chip in nav
+  const chips = [...document.querySelectorAll(".nav a")];
+  const secs = chips.map(a => document.querySelector(a.getAttribute("href")));
+  const navIo = new IntersectionObserver((es) => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    chips.forEach(c => c.classList.toggle("on", c.getAttribute("href") === "#" + e.target.id));
+    const on = chips.find(c => c.classList.contains("on"));
+    if (on) on.parentElement.scrollTo({ left: on.offsetLeft - 16, behavior: "smooth" });
+  }), { rootMargin: "-45% 0px -50% 0px" });
+  secs.forEach(s => s && navIo.observe(s));
+
+  // hero: NCD naik ikut tahun
+  const STEPS = [["Tahun pertama", 0, "0%"], ["Selepas 1 tahun", 25, "25%"], ["Selepas 2 tahun", 30, "30%"], ["Selepas 3 tahun", 38.33, "38.33%"], ["Selepas 4 tahun", 45, "45%"], ["5 tahun & ke atas", 55, "55%"]];
+  const ring = document.getElementById("heroRing"), pctEl = document.getElementById("heroPct"), yrEl = document.getElementById("heroYr");
+  const C = 2 * Math.PI * 38;
+  let si = 0;
+  function heroStep() {
+    const [yr, v, label] = STEPS[si];
+    ring.style.strokeDashoffset = C * (1 - v / 55);
+    pctEl.textContent = label; yrEl.textContent = yr;
+    pctEl.classList.remove("pop"); void pctEl.getBBox(); pctEl.classList.add("pop");
+    si = (si + 1) % STEPS.length;
+    setTimeout(heroStep, si === 0 ? 2600 : 1300);
+  }
+  heroStep();
+
+  // kalkulator
+  const prem = document.getElementById("prem");
+  const rates = document.getElementById("rates");
+  let rate = 55;
+  const rm = (n) => "RM" + n.toLocaleString("en-MY", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const fmtPct = (r) => (Math.round(r * 100) / 100) + "%";
+  function parsePrem() { const v = parseFloat(String(prem.value).replace(/[^0-9.]/g, "")); return isFinite(v) && v > 0 ? v : 0; }
+  function calc() {
+    const p = parsePrem();
+    const disc = Math.round(p * rate) / 100;
+    const after = p - disc;
+    document.getElementById("oPrem").textContent = rm(p);
+    document.getElementById("oRate").textContent = fmtPct(rate);
+    document.getElementById("oSave").textContent = rm(disc);
+    document.getElementById("oAfter").textContent = rm(after);
+    document.getElementById("mDisc").style.width = (p ? rate : 0) + "%";
+    document.getElementById("mPay").style.width = (p ? 100 - rate : 100) + "%";
+    document.getElementById("calcWa").href = waLink(
+      `Hai Fendi, saya dah kira guna Kalkulator NCD:\n• Premium asas: ${rm(p)}\n• Kadar NCD: ${fmtPct(rate)}\n• Jimat: ${rm(disc)}\n• Premium selepas NCD: ${rm(after)}\n\nSaya nak tanya lebih lanjut.`);
+  }
+  rates.addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    rates.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+    rate = parseFloat(b.dataset.r); calc();
+  });
+  prem.addEventListener("input", calc);
+  prem.addEventListener("blur", () => { const p = parsePrem(); prem.value = p ? p.toLocaleString("en-MY", { maximumFractionDigits: 2 }) : ""; });
+  document.getElementById("calcWa").target = "_blank";
+  calc();
+</script>
+</body>
+</html>

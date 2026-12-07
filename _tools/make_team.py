@@ -2,13 +2,14 @@
 Guna: python3 _tools/make_team.py   (dijalankan dari folder repo). Tambah ahli baru dalam TEAM di bawah."""
 import os, re, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-MODELS = [d for d in ("axia", "bezza", "myvi", "ativa", "traz", "alza", "aruz", "kalkulator", "kuiz", "status", "trade-in", "semak-layak") if os.path.isfile(f"{ROOT}/{d}/index.html")]
+MODELS = [d for d in ("axia", "bezza", "myvi", "ativa", "traz", "alza", "aruz", "kalkulator", "kuiz", "status", "trade-in", "semak-layak", "ncd") if os.path.isfile(f"{ROOT}/{d}/index.html")]
 TEAM = [
     dict(slug="aisyah", first="Aishah", full="AISHAH", wa="60182031020", photo="img/aisyah.jpg", tagline="PAKAR LOAN ANDA"),
     dict(slug="fendi", first="Fendi", full="FENDI", wa="60189038194", photo="img/fendi.jpg", tagline="PAKAR LOAN ANDA"),
 ]
 def common(s, m):
     s = s.replace("60137258194", m["wa"])
+    s = s.replace('const NAMA = "Shah";', f'const NAMA = "{m["first"]}";')
     s = s.replace('const ADVISOR = "Shah";', f'const ADVISOR = "{m["first"]}";')
     s = s.replace("Salam Shah,", f"Salam {m['first']},").replace("WhatsApp Shah", f"WhatsApp {m['first']}")
     s = s.replace("| Shah Mahpob</title>", f"| {m['first']} · Team Shah Mahpob</title>")
@@ -35,6 +36,11 @@ for m in TEAM:
         s = s.replace('<span>SHAH MAHPOB</span></nav>', f'<span>{m["full"]} · TEAM SHAH</span></nav>')
         s = re.sub(r'(src|content)="img/', rf'\1="../../{d}/img/', s)
         s = s.replace("img.src = `img/", f"img.src = `../../{d}/img/")
+        if d == "ncd":   # panduan NCD: nama, jenama & gambar ahli team
+            s = s.replace("Hai Shah,", f"Hai {m['first']},").replace("Tanya Shah<", f"Tanya {m['first']}<").replace("kepada Shah<", f"kepada {m['first']}<")
+            s = s.replace("<i>SM</i>SHAH MAHPOB", f"<i>{m['first'][0]}</i>{m['full']} · TEAM SHAH")
+            s = s.replace('<b style="color:var(--ink)">SHAH MAHPOB</b> · Perunding Jualan Perodua', f'<b style="color:var(--ink)">{m["full"]}</b> · {m["tagline"].title() if m.get("tagline") else "Perunding Jualan Perodua"} · Team Shah Mahpob')
+            s = s.replace("Oleh Shah Mahpob.", f"Oleh {m['first']}, Team Shah Mahpob.").replace('content="/img/shah.jpg"', f'content="/{m["slug"]}/{m["photo"]}"')
         if d == "kalkulator":   # kalkulator ahli team: tunjuk kad ahli itu sahaja
             for other in ("aisyah", "fendi"):
                 if other != m["slug"]:
