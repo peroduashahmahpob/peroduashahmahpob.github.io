@@ -75,6 +75,27 @@
     .th .ctl { position: absolute; right: 4px; bottom: 4px; display: flex; gap: 4px; }
     .th .ctl button { width: 30px; height: 30px; border-radius: 9px; border: 0; background: rgba(15,23,42,.8); color: #fff; font-size: 15px; cursor: pointer; display: grid; place-items: center; }
     .th .ctl button.del { background: var(--bad); }
+    .th .ctl button.cut { background: var(--o); }
+    .th img { cursor: pointer; }
+    .th .ac { position: absolute; right: 4px; top: 4px; font-size: 9px; font-weight: 800; background: var(--ok); color: #fff; padding: 2px 5px; border-radius: 6px; }
+    .chint { display: none; margin-top: 8px; font-size: 12px; font-weight: 700; color: var(--o); }
+    .chint.on { display: block; }
+    /* crop editor */
+    .ed { position: fixed; inset: 0; z-index: 40; background: #0b1020; display: none; flex-direction: column; }
+    .ed.on { display: flex; }
+    .ed .edtop { color: #fff; padding: calc(12px + env(safe-area-inset-top)) 16px 6px; font: 800 16px "Montserrat", sans-serif; text-align: center; }
+    .ed .edtop small { display: block; font-weight: 600; font-size: 12px; opacity: .75; margin-top: 3px; }
+    .ed .stage { position: relative; flex: 1; margin: 6px 4px; touch-action: none; overflow: hidden; }
+    .ed .stage img { position: absolute; left: 0; top: 0; user-select: none; -webkit-user-select: none; -webkit-user-drag: none; pointer-events: none; }
+    .ed .box { position: absolute; border: 2px solid #fff; box-shadow: 0 0 0 9999px rgba(11,16,32,.62); touch-action: none; cursor: move; }
+    .ed .box .h { position: absolute; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; background: #fff; border: 4px solid var(--o); touch-action: none; }
+    .ed .box .h[data-c=tl] { left: 0; top: 0; } .ed .box .h[data-c=tr] { left: 100%; top: 0; }
+    .ed .box .h[data-c=bl] { left: 0; top: 100%; } .ed .box .h[data-c=br] { left: 100%; top: 100%; }
+    .ed .edbar { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; padding: 6px 16px; }
+    .ed .edbar2 { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.5fr); gap: 8px; padding: 4px 16px calc(14px + env(safe-area-inset-bottom)); }
+    .ed button { min-height: 48px; border-radius: 14px; border: 0; font: 800 14px "Montserrat", sans-serif; background: #1e293b; color: #fff; cursor: pointer; }
+    .ed button.save { background: var(--gr); color: #06290f; font-size: 16px; }
+    .ed .edmsg { color: #fde68a; text-align: center; font-size: 12px; font-weight: 700; min-height: 16px; }
     .confirm { display: flex; gap: 10px; align-items: flex-start; margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: #fff; border: 2px solid var(--ln); font-size: 13px; font-weight: 700; cursor: pointer; }
     .confirm input { width: 22px; height: 22px; flex: none; margin-top: 1px; accent-color: var(--ok); }
     .confirm.miss { border-color: var(--bad); }
@@ -307,6 +328,7 @@
           '<div class="busy">⏳ Sedang proses…</div>' +
           '<div class="warnmsg"></div>' +
           '<div class="thumbs"></div>' +
+          '<p class="chint">✂ Tekan gambar untuk potong (crop) atau pusing supaya nampak cantik</p>' +
           (s.confirm ? '<label class="confirm" style="display:none"><input type="checkbox"><span>' + s.confirm + '</span></label>' : "");
         root.appendChild(el);
         el.querySelectorAll("input[type=file]").forEach(function (inp) {
@@ -324,10 +346,12 @@
       st.items.forEach(function (it, i) {
         var d = document.createElement("div"); d.className = "th" + (it.warn ? " warn" : "");
         d.innerHTML = '<img alt="">' + (it.warn ? '<span class="wn">' + it.warn + "</span>" : "") +
-          '<span class="pg">' + (i + 1) + '</span><span class="ctl"><button type="button" title="Pusing">↻</button><button type="button" class="del" title="Buang">✕</button></span>';
+          '<span class="pg">' + (i + 1) + '</span>' + (it.auto ? '<span class="ac">AUTO CROP</span>' : "") +
+          '<span class="ctl"><button type="button" class="cut" title="Potong / pusing">✂</button><button type="button" class="del" title="Buang">✕</button></span>';
         d.querySelector("img").src = it.url;
+        d.querySelector("img").onclick = function () { openEditor(s, it); };
         var bs = d.querySelectorAll("button");
-        bs[0].onclick = function () { rotateItem(s, it); };
+        bs[0].onclick = function () { openEditor(s, it); };
         bs[1].onclick = function () { URL.revokeObjectURL(it.url); st.items.splice(st.items.indexOf(it), 1); drawThumbs(s); refresh(); };
         box.appendChild(d);
       });
@@ -337,6 +361,7 @@
       wm.classList.toggle("on", anyWarn || short);
       wm.textContent = (short ? "📄 Baru " + st.items.length + " daripada " + s.min + " keping — tambah lagi. " : "") +
         (anyWarn ? "⚠️ Ada gambar yang mungkin kabur / gelap. Bank boleh tolak — lebih baik buang (✕) dan ambil semula di tempat terang." : "");
+      el.querySelector(".chint").classList.toggle("on", st.items.length > 0);
       var add = el.querySelector(".addrow");
       add.style.display = st.items.length >= s.max ? "none" : "";
       var c = el.querySelector(".confirm"); if (c) c.style.display = st.items.length ? "" : "none";
@@ -410,17 +435,147 @@
       return c;
     }
     function canvasBlob(c, qual) { return new Promise(function (res) { c.toBlob(function (b) { res(b); }, "image/jpeg", qual); }); }
-    async function makeItem(c, warn, qual) {
-      var b = await canvasBlob(c, qual);
-      return { blob: b, w: c.width, h: c.height, warn: warn, url: URL.createObjectURL(b), q: qual };
+    // item: orig = gambar penuh, crop = kawasan dipotong (piksel orig) atau null, blob = hasil akhir untuk PDF
+    function cropCanvas(src, r) {
+      var k = document.createElement("canvas"); k.width = Math.max(1, Math.round(r.w)); k.height = Math.max(1, Math.round(r.h));
+      k.getContext("2d").drawImage(src, r.x, r.y, r.w, r.h, 0, 0, k.width, k.height);
+      return k;
     }
-    async function rotateItem(s, it) {
-      var r = await loadImage(it.blob), c = document.createElement("canvas");
-      c.width = r.img.naturalHeight; c.height = r.img.naturalWidth;
-      var x = c.getContext("2d"); x.translate(c.width, 0); x.rotate(Math.PI / 2); x.drawImage(r.img, 0, 0);
-      URL.revokeObjectURL(r.url); URL.revokeObjectURL(it.url);
-      var n = await makeItem(c, it.warn, it.q);
-      Object.assign(it, n); drawThumbs(s);
+    async function makeItem(c, warn, qual, crop) {
+      var o = await canvasBlob(c, qual), it = { orig: o, ow: c.width, oh: c.height, crop: crop || null, auto: !!crop, warn: warn, q: qual };
+      if (crop) { var k = cropCanvas(c, crop); it.blob = await canvasBlob(k, qual); it.w = k.width; it.h = k.height; }
+      else { it.blob = o; it.w = c.width; it.h = c.height; }
+      it.url = URL.createObjectURL(it.blob);
+      return it;
+    }
+    async function renderItem(it) {
+      var r = await loadImage(it.orig), out = it.crop ? cropCanvas(r.img, it.crop) : null;
+      URL.revokeObjectURL(r.url);
+      var b = out ? await canvasBlob(out, it.q) : it.orig;
+      if (it.url) URL.revokeObjectURL(it.url);
+      it.blob = b; it.url = URL.createObjectURL(b); it.w = out ? out.width : it.ow; it.h = out ? out.height : it.oh;
+    }
+    // ---------- auto crop: cari kad / kertas yang berbeza warna dari latar (meja) ----------
+    function autoRect(c) {
+      var W = c.width, H = c.height, k = Math.min(1, 320 / Math.max(W, H)), w = Math.max(8, Math.round(W * k)), h = Math.max(8, Math.round(H * k));
+      var t = document.createElement("canvas"); t.width = w; t.height = h; var x = t.getContext("2d"); x.drawImage(c, 0, 0, w, h);
+      var d = x.getImageData(0, 0, w, h).data, bw = Math.max(2, Math.round(Math.min(w, h) * 0.04)), R = [], G = [], B = [];
+      for (var yy = 0; yy < h; yy++) for (var xx = 0; xx < w; xx++) {
+        if (xx < bw || yy < bw || xx >= w - bw || yy >= h - bw) { var p = (yy * w + xx) * 4; R.push(d[p]); G.push(d[p + 1]); B.push(d[p + 2]); }
+      }
+      var med = function (a) { a.sort(function (p, q) { return p - q; }); return a[a.length >> 1]; };
+      var br = med(R), bg = med(G), bb = med(B), fg = new Uint8Array(w * h);
+      for (var i = 0; i < w * h; i++) { var q = i * 4; fg[i] = Math.max(Math.abs(d[q] - br), Math.abs(d[q + 1] - bg), Math.abs(d[q + 2] - bb)) > 45 ? 1 : 0; }
+      function span(prof, n, thr) {
+        var best = [0, -1], st = -1, gap = 0, maxGap = Math.max(2, Math.round(n * 0.03));
+        for (var j = 0; j < n; j++) {
+          if (prof[j] >= thr) { if (st < 0) st = j; gap = 0; if (j - st > best[1] - best[0]) best = [st, j]; }
+          else if (st >= 0 && ++gap > maxGap) { st = -1; gap = 0; }
+        }
+        return best;
+      }
+      var x0 = 0, x1 = w - 1, y0 = 0, y1 = h - 1;
+      for (var pass = 0; pass < 2; pass++) {
+        var rows = new Float32Array(h), cols = new Float32Array(w), cnt;
+        for (yy = y0; yy <= y1; yy++) { cnt = 0; for (xx = x0; xx <= x1; xx++) cnt += fg[yy * w + xx]; rows[yy] = cnt / (x1 - x0 + 1); }
+        for (xx = x0; xx <= x1; xx++) { cnt = 0; for (yy = y0; yy <= y1; yy++) cnt += fg[yy * w + xx]; cols[xx] = cnt / (y1 - y0 + 1); }
+        // pass 1 (seluruh gambar): ambang rendah; pass 2 (dalam kawasan kad): ambang tinggi
+        var ry = span(rows, h, pass ? 0.45 : 0.12), rx = span(cols, w, pass ? 0.45 : 0.12);
+        if (ry[1] < 0 || rx[1] < 0) return null;
+        y0 = ry[0]; y1 = ry[1]; x0 = rx[0]; x1 = rx[1];
+      }
+      var area = (x1 - x0 + 1) * (y1 - y0 + 1) / (w * h);
+      if (area < 0.05 || area > 0.95) return null;
+      var m = 0.006, ax = Math.max(0, (x0 / w - m) * W), ay = Math.max(0, (y0 / h - m) * H);
+      return { x: ax, y: ay, w: Math.min(W, ((x1 + 1) / w + m) * W) - ax, h: Math.min(H, ((y1 + 1) / h + m) * H) - ay };
+    }
+
+    // ---------- manual crop editor ----------
+    var ED = null;
+    function edLayout() {
+      var st = $("edStage"), P = 20, sw = st.clientWidth - 2 * P, sh = st.clientHeight - 2 * P, im = $("edImg");
+      ED.k = Math.min(sw / ED.ow, sh / ED.oh); ED.ox = P + (sw - ED.ow * ED.k) / 2; ED.oy = P + (sh - ED.oh * ED.k) / 2;
+      im.style.left = ED.ox + "px"; im.style.top = ED.oy + "px"; im.style.width = ED.ow * ED.k + "px"; im.style.height = ED.oh * ED.k + "px";
+      edBox();
+    }
+    function edBox() {
+      var r = ED.rect, b = $("edBox");
+      b.style.left = ED.ox + r.x * ED.k + "px"; b.style.top = ED.oy + r.y * ED.k + "px";
+      b.style.width = r.w * ED.k + "px"; b.style.height = r.h * ED.k + "px";
+    }
+    function edImg() {
+      if (ED.src) URL.revokeObjectURL(ED.src);
+      ED.src = URL.createObjectURL(ED.orig);
+      var im = $("edImg"); im.onload = edLayout; im.src = ED.src;
+    }
+    function buildEditor() {
+      var o = document.createElement("div"); o.className = "ed"; o.id = "ed";
+      o.innerHTML = '<div class="edtop">✂ Potong &amp; pusing gambar<small>Tarik bulatan di bucu supaya nampak dokumen sahaja</small></div>' +
+        '<div class="stage" id="edStage"><img id="edImg" alt=""><div class="box" id="edBox"><i class="h" data-c="tl"></i><i class="h" data-c="tr"></i><i class="h" data-c="bl"></i><i class="h" data-c="br"></i></div></div>' +
+        '<p class="edmsg" id="edMsg"></p>' +
+        '<div class="edbar"><button type="button" id="edAuto">✨ Auto crop</button><button type="button" id="edFull">⬜ Penuh</button><button type="button" id="edRot">↻ Pusing</button></div>' +
+        '<div class="edbar2"><button type="button" id="edCancel">Batal</button><button type="button" class="save" id="edSave">✓ Simpan</button></div>';
+      document.body.appendChild(o);
+      var drag = null;
+      $("edBox").addEventListener("pointerdown", function (e) {
+        e.preventDefault();
+        drag = { c: e.target.dataset.c || "move", sx: e.clientX, sy: e.clientY, r: Object.assign({}, ED.rect) };
+        try { e.target.setPointerCapture(e.pointerId); } catch (er) {}
+      });
+      window.addEventListener("pointermove", function (e) {
+        if (!drag || !ED) return;
+        var dx = (e.clientX - drag.sx) / ED.k, dy = (e.clientY - drag.sy) / ED.k, r0 = drag.r;
+        var mn = Math.max(30, Math.min(ED.ow, ED.oh) * 0.08);
+        var L = r0.x, T = r0.y, Rr = r0.x + r0.w, Bb = r0.y + r0.h;
+        if (drag.c === "move") {
+          L = Math.min(Math.max(0, r0.x + dx), ED.ow - r0.w); T = Math.min(Math.max(0, r0.y + dy), ED.oh - r0.h); Rr = L + r0.w; Bb = T + r0.h;
+        } else {
+          if (drag.c.charAt(1) === "l") L = Math.min(Math.max(0, r0.x + dx), Rr - mn);
+          if (drag.c.charAt(1) === "r") Rr = Math.max(Math.min(ED.ow, Rr + dx), L + mn);
+          if (drag.c.charAt(0) === "t") T = Math.min(Math.max(0, r0.y + dy), Bb - mn);
+          if (drag.c.charAt(0) === "b") Bb = Math.max(Math.min(ED.oh, Bb + dy), T + mn);
+        }
+        ED.rect = { x: L, y: T, w: Rr - L, h: Bb - T }; $("edMsg").textContent = ""; edBox();
+      });
+      window.addEventListener("pointerup", function () { drag = null; });
+      window.addEventListener("resize", function () { if (ED) edLayout(); });
+      $("edFull").onclick = function () { ED.rect = { x: 0, y: 0, w: ED.ow, h: ED.oh }; $("edMsg").textContent = ""; edBox(); };
+      $("edAuto").onclick = async function () {
+        var r = await loadImage(ED.orig), c = toCanvas(r.img, r.img.naturalWidth, r.img.naturalHeight, 10000); URL.revokeObjectURL(r.url);
+        var a = autoRect(c);
+        if (a) { ED.rect = a; $("edMsg").textContent = ""; edBox(); }
+        else $("edMsg").textContent = "Auto crop tak jumpa tepi dokumen — tarik bulatan sendiri ya.";
+      };
+      $("edRot").onclick = async function () {
+        var r = await loadImage(ED.orig), c = document.createElement("canvas");
+        c.width = r.img.naturalHeight; c.height = r.img.naturalWidth;
+        var x = c.getContext("2d"); x.translate(c.width, 0); x.rotate(Math.PI / 2); x.drawImage(r.img, 0, 0); URL.revokeObjectURL(r.url);
+        var q = ED.rect, oh = ED.oh;
+        ED.orig = await canvasBlob(c, ED.it.q); ED.ow = c.width; ED.oh = c.height;
+        ED.rect = { x: oh - (q.y + q.h), y: q.x, w: q.h, h: q.w };
+        edImg();
+      };
+      $("edCancel").onclick = closeEditor;
+      $("edSave").onclick = async function () {
+        var it = ED.it, s = ED.s, r = ED.rect, full = r.x < 2 && r.y < 2 && r.w > ED.ow - 3 && r.h > ED.oh - 3;
+        it.orig = ED.orig; it.ow = ED.ow; it.oh = ED.oh; it.crop = full ? null : r; it.auto = false;
+        $("edSave").textContent = "⏳ Menyimpan…";
+        await renderItem(it);
+        $("edSave").textContent = "✓ Simpan";
+        closeEditor(); drawThumbs(s);
+      };
+    }
+    function openEditor(s, it) {
+      if (!$("ed")) buildEditor();
+      ED = { s: s, it: it, orig: it.orig, ow: it.ow, oh: it.oh, rect: it.crop ? Object.assign({}, it.crop) : { x: 0, y: 0, w: it.ow, h: it.oh } };
+      $("edMsg").textContent = "";
+      $("ed").classList.add("on"); document.body.style.overflow = "hidden";
+      edImg();
+    }
+    function closeEditor() {
+      $("ed").classList.remove("on"); document.body.style.overflow = "";
+      if (ED && ED.src) URL.revokeObjectURL(ED.src);
+      ED = null;
     }
 
     async function pdfToItems(file, qual) {
@@ -466,7 +621,7 @@
             var r = await loadImage(f), c = toCanvas(r.img, r.img.naturalWidth, r.img.naturalHeight, MAXE);
             URL.revokeObjectURL(r.url);
             var warn = quality(c); enhance(c);
-            st.items.push(await makeItem(c, warn, qual));
+            st.items.push(await makeItem(c, warn, qual, s.kind === "card" ? autoRect(c) : null));
           }
         } catch (e) {
           if (e && e.name === "PasswordException") alert("Fail \"" + f.name + "\" tak dibuka — kata laluan diperlukan.");
