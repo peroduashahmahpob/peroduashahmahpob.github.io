@@ -34,6 +34,8 @@
     input, select, textarea { width: 100%; min-height: 40px; padding: 8px 10px; border-radius: 10px; background: var(--c2); border: 1px solid var(--ln); color: var(--w); font: 600 14px "Montserrat", sans-serif; -webkit-appearance: none; appearance: none; }
     select { background-image: linear-gradient(45deg, transparent 50%, var(--g) 50%), linear-gradient(135deg, var(--g) 50%, transparent 50%); background-position: calc(100% - 15px) 17px, calc(100% - 10px) 17px; background-size: 5px 5px; background-repeat: no-repeat; padding-right: 26px; }
     textarea { resize: vertical; min-height: 58px; }
+    input.calc { background: #eef4ff; border-color: #c9d9f2; font-weight: 800; color: var(--o); }
+    input.calc.big { font-size: 16px; }
     input:focus, select:focus, textarea:focus { outline: none; border-color: var(--o); background: #fff; }
     .up { text-transform: uppercase; }
     .f.err input, .f.err select, .f.err textarea, .f.err .chips button { border-color: var(--bad); background: var(--badbg); }
@@ -88,6 +90,7 @@
   <div class="zoom" id="zoom"><button type="button" id="zx">✕</button><img id="zimg" alt="" /></div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+  <script src="../rebate.js"></script>
   <script>
   (function () {
     "use strict";
@@ -108,6 +111,26 @@
     var BANK = ["Maybank","CIMB","Public Bank","RHB","Hong Leong","AmBank","Bank Islam","Bank Rakyat","BSN","Affin","Alliance","Bank Muamalat","Agrobank","MBSB","OCBC","UOB","HSBC","Standard Chartered","Al Rajhi","Kuwait Finance House"];
     var SIJIL = ["SPM","STPM / Matrikulasi","Sijil / SKM","Diploma","Degree","Master / PhD","Tiada","Lain-lain"];
     var HUB = ["Ibu","Bapa","Adik-beradik","Lain-lain"];
+
+    // Rebate ikut /rebate.js (fail yang sama dengan kalkulator — Shah tukar setiap bulan).
+    // Kunci = teks dalam REBATE.rules untuk setiap varian dalam dropdown.
+    var REBATE_KEY = {
+      "Axia 1.0 G": "axia g", "Axia 1.0 X": "axia x", "Axia 1.0 SE": "axia se", "Axia 1.0 AV": "axia av",
+      "Bezza 1.0 G (Manual)": "bezza g 1.0", "Bezza 1.0 G (Auto)": "bezza g 1.0", "Bezza 1.3 X": "bezza premium x", "Bezza 1.3 AV (Advance)": "bezza advance",
+      "Myvi 1.3 G": "myvi", "Myvi 1.5 X": "myvi", "Myvi 1.5 H": "myvi", "Myvi 1.5 AV (Advance)": "myvi",
+      "Ativa 1.0 Turbo X": "ativa 1.0 turbo x", "Ativa 1.0 Turbo H": "ativa 1.0 turbo h", "Ativa 1.0 Turbo AV (Advance)": "ativa 1.0 turbo advance",
+      "Alza 1.5 X": "alza", "Alza 1.5 H": "alza", "Alza 1.5 AV (Advance)": "alza",
+      "Aruz 1.5 X": "aruz", "Aruz 1.5 AV (Advance)": "aruz",
+      "Traz 1.5 X": "traz", "Traz 1.5 H": "traz"
+    };
+    function rebateRM() {   // null = tiada info (fail tak load / rebate dah tamat / model belum pilih)
+      var R = window.REBATE, k = REBATE_KEY[val("model")];
+      if (!R || !k || typeof window.rebateFor !== "function") return null;
+      if (R.tamat && Date.now() > Date.parse(R.tamat)) return null;
+      return window.rebateFor(k);
+    }
+    function money(s) { var n = parseFloat(String(s || "").replace(/[^\d.]/g, "")); return isFinite(n) ? n : 0; }
+    function rm2(n) { return "RM " + Number(n).toLocaleString("en-MY", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
 
     // Medan borang. type: text | tel | email | ic | sel | chips | area | addr | surat | mon | rm | sub
     function job(p, extra) {
@@ -133,7 +156,11 @@
           "Aruz": ["Aruz 1.5 X", "Aruz 1.5 AV (Advance)"],
           "Traz": ["Traz 1.5 X", "Traz 1.5 H"]
         }},
-        { id: "warna", label: "Warna", ph: "cth: Granite Grey" }
+        { id: "warna", label: "Warna", ph: "cth: Granite Grey" },
+        { type: "sub", label: "Anggaran downpayment" },
+        { id: "dp_rebate", label: "Rebate (auto)", type: "calc", calc: function () { var r = rebateRM(); return r == null ? null : r; } },
+        { id: "dp_sendiri", label: "Duit sendiri (RM)", type: "rm", ph: "cth: 7000" },
+        { id: "dp_total", label: "Jumlah downpayment (anggaran)", type: "calc", full: 1, big: 1, calc: function () { return (rebateRM() || 0) + money(val("dp_sendiri")); } }
       ]},
       { key: "B", title: "Maklumat pemohon", page: 1, fields: [
         { id: "nama", label: "Nama penuh (ikut IC)", req: 1, full: 1 },
@@ -206,7 +233,8 @@
         case "email": inner = '<input id="' + f.id + '" type="email" inputmode="email" autocapitalize="off" placeholder="nama@gmail.com" />'; break;
         case "ic": inner = '<input id="' + f.id + '" type="text" inputmode="numeric" maxlength="14" placeholder="900101-10-1234" />'; break;
         case "num": inner = '<input id="' + f.id + '" type="text" inputmode="numeric" maxlength="2"' + ph + ' />'; break;
-        case "rm": inner = '<input id="' + f.id + '" type="text" inputmode="decimal" placeholder="cth: 3500" />'; break;
+        case "rm": inner = '<input id="' + f.id + '" type="text" inputmode="decimal" placeholder="' + esc(f.ph || "cth: 3500") + '" />'; break;
+        case "calc": inner = '<input id="' + f.id + '" class="calc' + (f.big ? " big" : "") + '" type="text" readonly tabindex="-1" />'; break;
         case "sel": inner = '<select id="' + f.id + '">' + (f.groups
           ? '<option value="">Pilih model & varian…</option>' + Object.keys(f.groups).map(function (g) {
               return '<optgroup label="' + esc(g) + '">' + f.groups[g].map(function (o) { return '<option>' + esc(o) + '</option>'; }).join("") + '</optgroup>';
@@ -264,7 +292,10 @@
         case "surat": return val(f.id) === "Alamat lain" ? up(val(f.id + "_x")) : (val(f.id) ? "SAMA DENGAN ALAMAT RUMAH" : "");
         case "bank": return val(f.id) === "Lain-lain" ? up(val(f.id + "_x")) : up(val(f.id));
         case "email": return val(f.id).toLowerCase();
-        case "rm": var v = val(f.id).replace(/[^\d.]/g, ""); return v ? "RM " + Number(v).toLocaleString("en-MY") : "";
+        case "rm":
+          if (f.id === "dp_sendiri") return rm2(money(val(f.id)));
+          var v = val(f.id).replace(/[^\d.]/g, ""); return v ? "RM " + Number(v).toLocaleString("en-MY") : "";
+        case "calc": var c = f.calc(); return c == null ? "AKAN DISAHKAN OLEH PAKAR LOAN" : rm2(c);
         default: return up(val(f.id));
       }
     }
@@ -310,6 +341,11 @@
       });
       ["surat"].forEach(function (id) { $(id + "_x").classList.toggle("hide", val(id) !== "Alamat lain"); });
       ["bank", "g_bank"].forEach(function (id) { $(id + "_x").classList.toggle("hide", val(id) !== "Lain-lain"); });
+      FIELDS.forEach(function (f) {
+        if (f.type !== "calc") return;
+        var c = val("model") ? f.calc() : null;
+        $(f.id).value = c == null ? (val("model") ? "Pakar Loan akan sahkan" : "Pilih model dulu") : rm2(c);
+      });
     }
     function clearErr(t) { var l = t.closest && t.closest(".f"); if (l) l.classList.remove("err"); }
 
