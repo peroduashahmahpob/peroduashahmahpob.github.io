@@ -300,6 +300,13 @@
           <div><label for="otk">OT / komisen <small>(anggaran)</small></label><div class="rm"><input id="otk" type="number" inputmode="numeric" min="0" step="50" placeholder="cth 600" /></div></div>
         </div>
         <p class="hint">Gaji basic ikut slip gaji. OT / komisen: <b>anggaran purata sebulan</b>, biarkan kosong jika tiada.</p>
+        <div id="kwspBox">
+          <div class="lab">Ada potongan KWSP dalam slip gaji?</div>
+          <div class="chips" data-k="kwsp">
+            <button type="button" data-v="ada" aria-pressed="true">Ada</button>
+            <button type="button" data-v="tiada">Tiada</button>
+          </div>
+        </div>
         <div class="lab">Lesen memandu</div>
         <div class="chips" data-k="lesen">
           <button type="button" data-v="ada" aria-pressed="true">Ada (P / CDL)</button>
@@ -473,13 +480,14 @@
     $("ct").innerHTML = CT.map((p, i) => `<div class="cti"><img src="${p.img}" alt="${p.n}" width="46" height="46" /><div><b>${p.n.toUpperCase()}</b><small>${p.role}</small><small>${ph(p.wa)}</small></div><a id="waC${i}" href="https://wa.me/${p.wa}" target="_blank" rel="noopener">💬 WhatsApp</a></div>`).join("");
 
     // ---------- pilihan (chips) ----------
-    const S = { job: "swasta", lesen: "ada", rumah: "keluarga", rekod: "baik", minat: "" };
+    const S = { job: "swasta", lesen: "ada", rumah: "keluarga", rekod: "baik", minat: "", kwsp: "ada" };
     (window.HARGA || []).forEach((m) => { const b = document.createElement("button"); b.type = "button"; b.dataset.v = m.model; b.textContent = m.model; $("minat").appendChild(b); });
     document.querySelectorAll(".chips").forEach((g) => g.addEventListener("click", (e) => {
       const b = e.target.closest("button"); if (!b) return;
       g.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b));
       S[g.dataset.k] = b.dataset.v;
       $("sewaBox").style.display = S.rumah === "sewa" ? "block" : "none";
+      $("kwspBox").style.display = S.job === "swasta" ? "block" : "none";
       if (shown) run();
     }));
     const num = (id) => Math.max(0, +$(id).value || 0);
@@ -608,6 +616,8 @@
       else { susun = true; vt = `Bajet ansuran ${rm(ansOk)} sebulan belum cukup untuk model ${S.minat || "Perodua"} sekarang.${jom}`; }
       if (susun && !merah) lv = "sederhana";
       if (S.rekod === "lewat2" && lv !== "rendah") { lv = "rendah"; vt = "Ada tunggakan 2 bulan+. Bank biasanya tolak sehingga tunggakan dijelaskan dan rekod bersih beberapa bulan. Kiraan di bawah ialah anggaran selepas itu."; }
+      const noKwsp = S.job === "swasta" && S.kwsp === "tiada";   // Shah: swasta tanpa KWSP = majikan kurang kukuh di mata bank
+      if (lv === "tinggi" && noKwsp) { lv = "sederhana"; vt += " Tapi gaji tiada potongan KWSP, jadi sediakan penjamin ahli keluarga yang bekerja untuk kuatkan permohonan."; }
       if (lv === "tinggi" && (S.rekod === "lewat1" || S.lesen !== "ada")) { lv = "sederhana"; vt += S.rekod === "lewat1" ? " Tapi jelaskan tunggakan dulu sebelum apply." : " Tapi perlu selesaikan soal lesen memandu."; }
       if (refCar && !merah && S.rekod !== "lewat2" && why(refCar)) vt = why(refCar) + jom;
       if (alt && S.minat) { const mv0 = all.filter((v) => v.model === S.minat).sort((a, b) => a.moMin - b.moMin)[0]; if (mv0 && why(mv0)) vt = why(mv0) + ` Model di bawah lebih sesuai dengan gaji anda, atau WhatsApp ${ADVISOR} untuk pilihan penjamin.`; }
@@ -675,7 +685,11 @@
       $("tK").textContent = rm(K); $("tKE").textContent = `DSR sekarang ${dN.toFixed(0)}%`;
       // ringkasan mudah faham (lampu isyarat)
       const dTxt = { "": ["🟢", "Sihat"], amb: ["🟡", "Sederhana"], org: ["🟠", "Tinggi"], bad: ["🔴", "High komitmen"] }[tag[1]];
+      const basicV = num("basic"), otkV = num("otk");
       const EZ = [
+        ["💵", "Gaji basic", basicV ? rm(basicV) : "—", ["", otkV ? `+ OT/komisen ~${rm(otkV)}` : "tiada OT/komisen"], ""],
+        ["🏦", "Gaji bersih (masuk akaun)", rm(G), ["", "asas kiraan DSR"], ""],
+        ...(S.job === "swasta" ? [["📑", "Potongan KWSP", noKwsp ? "Tiada" : "Ada", noKwsp ? ["🟡", "Perlu penjamin"] : ["🟢", "OK"], noKwsp ? "Sediakan penjamin ahli keluarga yang bekerja" : ""]] : []),
         ["💼", showMo ? "Hutang + kereta ikut gaji (DSR)" : "Hutang ikut gaji (DSR)", `${dShow.toFixed(0)}%`, dTxt, `RM${Math.round(dShow)} daripada setiap RM100 gaji bersih`],
         ["🍚", "Baki untuk kos sara hidup (NDI)", rm(ndi), ndiOk ? ["🟢", "Cukup"] : ["🔴", "Belum cukup"], "Makan, minyak, sewa, bil · bank mahu min RM1,400"],
         ["🚗", "Bajet ansuran kereta selesa", blok ? "—" : `${rm(ansOk)}/bln`, blok || ansOk <= 0 ? ["🔴", "Belum ada"] : pickType === "ok" && picks.length ? ["🟢", "Ada ruang"] : ["🟡", "Belum cukup"], "Ikut had DSR 65% & NDI RM1,400"],
@@ -715,6 +729,7 @@
 
       // tips
       const T = [];
+      if (noKwsp) T.push(["🤝", "<b>Tiada potongan KWSP:</b> bank anggap syarikat majikan kurang kukuh. Sediakan <b>penjamin ahli keluarga yang bekerja</b> (suami / isteri, ibu / ayah, adik-beradik) yang ada slip gaji &amp; KWSP."]);
       if (S.rekod === "blok") T.push(["⛔", "<b>AKPK / SAA / blacklist tak boleh apply loan bank.</b> Selesaikan hutang dan dapatkan surat pelepasan / penyelesaian dahulu. Pilihan lain: pemohon lain (ahli keluarga) atau tunai."]);
       if (S.rekod === "lewat2") T.push(["⚠️", "<b>Jelaskan semua tunggakan dulu</b>, set auto-debit, dan pastikan rekod bersih 3–6 bulan sebelum apply."]);
       if (S.rekod === "lewat1") T.push(["⚠️", "<b>Jelaskan bulan tertunggak dulu</b>, set auto-debit, dan tunggu 1–2 bulan sampai CCRIS kemas kini."]);
@@ -747,7 +762,7 @@
       const job = { kerajaan: "Kerajaan", swasta: "Swasta (tetap)", kontrak: "Kontrak", sendiri: "Bekerja sendiri", gig: "P-hailing / gig" }[S.job];
       const msgFor = (nm) => `Salam ${nm}, saya dah buat Magic DSR Calculator${nama ? ` (nama: ${nama})` : ""}:
 • Umur ${c.umur || "-"} · ${job} · lesen: ${S.lesen === "ada" ? "ada" : S.lesen === "L" ? "sedang ambil" : "tiada"} · ${S.rumah === "sewa" ? `rumah sewa ${rm(c.sewa)}` : S.rumah === "sendiri" ? "rumah sendiri" : "tinggal dengan keluarga"}
-• Gaji basic ${num("basic") ? rm(num("basic")) : "-"} · OT/komisen ~${num("otk") ? rm(num("otk")) : "RM0"}
+• Gaji basic ${num("basic") ? rm(num("basic")) : "-"} · OT/komisen ~${num("otk") ? rm(num("otk")) : "RM0"}${S.job === "swasta" ? ` · KWSP: ${S.kwsp}` : ""}
 • Gaji bersih ${rm(G)} · komitmen ${rm(K)} (DSR sekarang ${dN.toFixed(0)}%)
 • Minat: ${S.minat || "belum pasti"}
 • Rekod bayaran: ${{ baik: "semua ikut masa", lewat1: "pernah lewat 1 bulan", lewat2: "lewat 2 bulan+", blok: "AKPK / SAA / blacklist" }[S.rekod]}
@@ -806,7 +821,7 @@ Saya lampirkan gambar laporan Magic DSR. Boleh bantu saya apply?`;
           <div class="a4-st ${R.lv || ""}"><div class="p">${esc(T("pill"))}</div><p>${esc(T("verdict"))}</p></div>
           <div class="a4-2">
             <div><div class="a4-h">Maklumat kewangan</div><table class="a4-tbl">
-              <tr><td>Pekerjaan</td><td>${JOBS[S.job]}</td></tr>${c.umur ? `<tr><td>Umur</td><td>${c.umur} tahun</td></tr>` : ""}
+              <tr><td>Pekerjaan</td><td>${JOBS[S.job]}</td></tr>${S.job === "swasta" ? `<tr><td>Potongan KWSP</td><td>${S.kwsp === "tiada" ? "Tiada (perlu penjamin)" : "Ada"}</td></tr>` : ""}${c.umur ? `<tr><td>Umur</td><td>${c.umur} tahun</td></tr>` : ""}
               <tr><td>Gaji basic</td><td>${num("basic") ? rm(num("basic")) : "Tidak diisi"}</td></tr><tr><td>OT / komisen (anggaran)</td><td>${num("otk") ? rm(num("otk")) : "Tiada"}</td></tr>
               <tr><td><b>Gaji bersih sebulan</b></td><td>${rm(c.G)}</td></tr>${debts || `<tr><td>Hutang sedia ada</td><td>Tiada</td></tr>`}
               <tr class="ttl"><td>Jumlah komitmen</td><td>${rm(c.K)}</td></tr></table></div>
