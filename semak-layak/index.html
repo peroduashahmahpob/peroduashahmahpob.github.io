@@ -104,7 +104,35 @@
     .ndibox.low { background: #fef2f2; border-color: var(--bad); }
     .ndibox .h { background: #fde68a; color: #7c2d12; padding: 1px 5px; border-radius: 5px; font-weight: 900; }
     .sec { margin-top: 18px; font-size: 11px; font-weight: 900; letter-spacing: .16em; color: var(--g); text-transform: uppercase; }
-    .rec { display: grid; gap: 8px; margin-top: 8px; }
+    .rec { display: grid; gap: 10px; margin-top: 8px; }
+    /* laporan mudah faham */
+    .sec.big { margin-top: 22px; font-size: 13px; color: var(--w); letter-spacing: .1em; }
+    .easy { margin-top: 8px; border: 2px solid var(--ln); border-radius: 16px; overflow: hidden; background: #fff; }
+    .ez { display: grid; grid-template-columns: 30px minmax(0,1fr) auto; gap: 10px; align-items: center; padding: 11px 12px; border-bottom: 1px solid var(--ln); }
+    .ez:last-child { border-bottom: 0; }
+    .ez-i { font-size: 20px; text-align: center; }
+    .ez-m b { display: block; font-size: 13.5px; font-weight: 800; line-height: 1.3; } .ez-m small { display: block; font-size: 11px; font-weight: 600; color: var(--g); line-height: 1.35; margin-top: 1px; }
+    .ez-v { text-align: right; } .ez-v b { display: block; font-size: 16px; font-weight: 900; white-space: nowrap; } .ez-v em { display: block; font-style: normal; font-size: 11px; font-weight: 800; white-space: nowrap; color: var(--g); }
+    .rk { padding: 14px; border-radius: 18px; background: #fff; border: 2px solid var(--ln); }
+    .rk.best { border-color: #16a34a; background: linear-gradient(180deg, #f0fdf4, #fff 60%); } .rk.dp { border-color: #f59e0b; }
+    .rk-t { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+    .rk-tag { font-size: 11px; font-weight: 900; letter-spacing: .06em; padding: 5px 10px; border-radius: 999px; background: var(--c2); color: var(--w); white-space: nowrap; }
+    .rk.best .rk-tag { background: #16a34a; color: #fff; } .rk.jimat .rk-tag { background: #dbeafe; color: #1d4ed8; } .rk.maks .rk-tag { background: #f3e8ff; color: #7e22ce; } .rk.dp .rk-tag { background: #fef3c7; color: #a16207; }
+    .rk-t small { font-size: 11.5px; font-weight: 700; color: var(--g); }
+    .rk-n { margin-top: 8px; font-size: 18px; font-weight: 900; line-height: 1.2; } .rk-b { margin-top: 3px; font-size: 12.5px; font-weight: 600; color: var(--g); }
+    .rk-g { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 6px; margin-top: 10px; }
+    .rk-g span { padding: 8px; border-radius: 10px; background: var(--c2); font-size: 10px; font-weight: 800; letter-spacing: .04em; color: var(--g); text-transform: uppercase; }
+    .rk-g b { display: block; margin-top: 2px; font-size: 15px; letter-spacing: 0; color: var(--w); text-transform: none; } .rk-g span.mo { background: rgba(21,101,216,.1); } .rk-g span.mo b { color: var(--o); }
+    .rk-f { margin-top: 9px; font-size: 12.5px; font-weight: 600; } .rk-f b { font-weight: 900; }
+    .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: 0; background: #16a34a; } .dot.amb { background: #eab308; } .dot.org { background: #f97316; } .dot.bad { background: #dc2626; }
+    .rk-s { margin-top: 3px; font-size: 11px; font-weight: 600; color: var(--g); }
+    .rk-a { display: inline-block; margin-top: 10px; font-size: 13px; font-weight: 900; color: var(--o); }
+    details.more { margin-top: 16px; border: 2px dashed var(--ln); border-radius: 16px; padding: 4px 12px; }
+    details.more summary { cursor: pointer; list-style: none; padding: 10px 0; font-size: 13px; font-weight: 900; color: var(--o); } details.more summary::-webkit-details-marker { display: none; }
+    details.more[open] { padding-bottom: 12px; }
+    .nx { margin-top: 8px; list-style: none; display: grid; gap: 8px; }
+    .nx li { display: grid; grid-template-columns: 26px minmax(0,1fr); gap: 10px; align-items: start; font-size: 13.5px; font-weight: 600; }
+    .nx li i { font-style: normal; width: 26px; height: 26px; line-height: 26px; text-align: center; border-radius: 8px; background: var(--o); color: #fff; font-weight: 900; font-size: 13px; }
     .rc { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 4px 10px; padding: 12px 14px; border-radius: 16px; background: var(--c2); border-left: 4px solid var(--ok); }
     .rc.amb { border-left-color: var(--y); }
     .rc .n { font-size: 15px; font-weight: 900; line-height: 1.2; }
@@ -164,7 +192,7 @@
     .sb-s { margin-top: 4px; font-size: 13px; font-weight: 600; color: var(--g); }
     .sb-2 { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 8px; margin-top: 12px; }
     .sb-2 .btn { min-height: 52px; font-size: 14px; padding: 8px 10px; }
-    .btn.share { background: var(--o); color: #fff; }
+    .btn.share { background: var(--o); color: #fff; } .btn.share.wa2 { background: var(--gr); color: #06290f; }
     .ct { display: grid; gap: 8px; margin-top: 8px; }
     .cti { display: grid; grid-template-columns: 46px minmax(0,1fr) auto; gap: 10px; align-items: center; padding: 10px; border-radius: 16px; background: var(--c2); border: 2px solid var(--ln); }
     .cti img { width: 46px; height: 46px; border-radius: 12px; object-fit: cover; }
@@ -214,7 +242,10 @@
     .a4-4 div { padding: 10px 12px; border-radius: 12px; background: #edf3fb; } .a4-4 small { display: block; font-size: 11px; font-weight: 800; letter-spacing: .08em; color: #556070; text-transform: uppercase; } .a4-4 b { display: block; margin-top: 3px; font-size: 19px; font-weight: 900; } .a4-4 em { display: block; font-style: normal; font-size: 11.5px; font-weight: 600; color: #556070; }
     .a4-box { margin-top: 14px; padding: 12px 18px; border-radius: 16px; background: #fff7e6; border: 2px solid #f59e0b; font-size: 14.5px; font-weight: 600; line-height: 1.55; }
     .a4-box .h { background: #fde68a; color: #7c2d12; padding: 1px 6px; border-radius: 5px; font-weight: 900; }
-    .a4-car { margin-top: 10px; padding: 12px 16px; border-radius: 16px; border: 2px solid #d5e0ef; border-left: 6px solid #16a34a; } .a4-car.amb { border-left-color: #f59e0b; }
+    .a4-ct { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; } .a4-rt { font-size: 12px; font-weight: 900; letter-spacing: .06em; padding: 4px 11px; border-radius: 999px; background: #edf3fb; }
+    .a4-rt.best { background: #16a34a; color: #fff; } .a4-rt.jimat { background: #dbeafe; color: #1d4ed8; } .a4-rt.maks { background: #f3e8ff; color: #7e22ce; } .a4-rt.dp { background: #fef3c7; color: #a16207; } .a4-rs { font-size: 12.5px; font-weight: 700; color: #556070; }
+    .a4-car .f { margin-top: 8px; font-size: 13.5px; font-weight: 600; } .a4-car.best { border-color: #16a34a; border-left-color: #16a34a; background: #f7fef9; }
+    .a4-car { margin-top: 10px; padding: 12px 16px; border-radius: 16px; border: 2px solid #d5e0ef; border-left: 6px solid #16a34a; } .a4-car.amb, .a4-car.dp { border-left-color: #f59e0b; }
     .a4-car .n { font-size: 19px; font-weight: 900; } .a4-car .s { font-size: 13px; font-weight: 600; color: #556070; margin-top: 2px; }
     .a4-car .g { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; margin-top: 8px; } .a4-car .g div { padding: 8px 12px; border-radius: 10px; background: #edf3fb; font-size: 12px; font-weight: 800; letter-spacing: .06em; color: #556070; text-transform: uppercase; }
     .a4-car .g b { display: block; font-size: 20px; letter-spacing: 0; color: #0f172a; text-transform: none; } .a4-car .g div.mo { background: rgba(21,101,216,.1); } .a4-car .g div.mo b { color: #1565d8; }
@@ -330,12 +361,15 @@
     <section id="result">
       <div class="shot" id="shot">
         <div class="sh-top">
-          <div><div class="k">KEPUTUSAN MAGIC DSR</div><h2 id="rName">Kelayakan anda</h2></div>
+          <div><div class="k">📋 LAPORAN KELAYAKAN LOAN</div><h2 id="rName">Kelayakan anda</h2></div>
           <div class="d" id="rDate"></div>
         </div>
         <div class="pill" id="pill" data-lv="tinggi">PELUANG TINGGI</div>
         <p class="verdict" id="verdict"></p>
         <div class="sol" id="sol"></div>
+
+        <div class="sec big">📋 Ringkasan mudah</div>
+        <div class="easy" id="easy"></div>
 
         <div class="gauge">
           <div class="lbl"><span id="dsrLbl">DSR dengan kereta</span><span class="dval"><span class="dtags"><em class="dtag" id="dsrTag">SIHAT</em><em class="dtag bad" id="ndiTag" style="display:none">NDI KURANG</em></span><b id="dsrCar">0%</b></span></div>
@@ -348,6 +382,12 @@
           <div class="zleg"><span><i style="background:rgba(22,163,74,.45)"></i>30–65% Sihat</span><span><i style="background:rgba(234,179,8,.6)"></i>65–75% Sederhana</span><span><i style="background:rgba(249,115,22,.65)"></i>75–80% Tinggi</span><span><i style="background:var(--bad)"></i>80%+ High komitmen</span></div>
         </div>
 
+        <div class="ndibox" id="ndiBox"></div>
+
+        <div class="sec big">🚗 Kereta yang kami syorkan</div>
+        <div class="rec" id="rec"></div>
+
+        <details class="more"><summary>📊 Lihat kiraan terperinci (bulanan maksimum, margin, loan)</summary>
         <div class="tiles">
           <div class="tile hl"><small>Bulanan kereta sesuai</small><b id="tAns">RM0</b><em id="tAnsE">DSR 65%</em></div>
           <div class="tile"><small>Bulanan maksimum</small><b id="tMax">RM0</b><em id="tMaxE">DSR 70%, lebih ketat</em></div>
@@ -356,11 +396,10 @@
           <div class="tile ndi"><small>NDI · kos sara hidup</small><b id="tNdi">RM0</b><em id="tNdiE">minimum bank RM1,400</em></div>
           <div class="tile"><small>Komitmen sekarang</small><b id="tK">RM0</b><em id="tKE">sebulan</em></div>
         </div>
+        </details>
 
-        <div class="ndibox" id="ndiBox"></div>
-
-        <div class="sec">Kereta yang sesuai dengan anda</div>
-        <div class="rec" id="rec"></div>
+        <div class="sec big">✅ Langkah seterusnya</div>
+        <ol class="nx" id="next"></ol>
 
         <div class="sh-foot">
           <div><b>TEAM SHAH MAHPOB</b>Sales &amp; Loan · Perodua</div>
@@ -370,15 +409,15 @@
 
       <div class="acts">
         <div class="sendbox">
-          <div class="sb-t">📸 SIMPAN &amp; HANTAR KEPUTUSAN</div>
+          <div class="sb-t">📸 SIMPAN &amp; HANTAR LAPORAN</div>
           <p class="sb-s" id="sbS">Laporan keputusan anda dalam bentuk gambar.</p>
           <div class="sb-2">
-            <button class="btn save" type="button" id="saveBtn">📥 Download ke galeri</button>
-            <button class="btn share" type="button" id="shareBtn">📤 Share gambar</button>
+            <button class="btn save" type="button" id="saveBtn">📥 Download laporan</button>
+            <button class="btn share wa2" type="button" id="shareBtn">💬 Share ke WhatsApp</button>
           </div>
           <div class="pk" style="margin-top:16px">Hantar keputusan kepada kami</div>
           <div class="ct" id="ct"></div>
-          <p class="hint">Tekan WhatsApp, kemudian <b>lampirkan gambar</b> yang dah disimpan.</p>
+          <p class="hint"><b>Share ke WhatsApp</b> hantar gambar laporan terus. Atau tekan WhatsApp pada nama di atas, kemudian <b>lampirkan gambar</b> yang dah di-download.</p>
         </div>
       </div>
 
@@ -527,6 +566,19 @@
         picks = bm.length > 3 ? [bm[0], bm[Math.floor((bm.length - 1) / 2)], bm[bm.length - 1]] : bm;
       }
       if (!picks.length && !S.minat) { picks = all.filter((v) => v.st === "dp" || v.st === "max").sort((a, b) => a.dpOk - b.dpOk).slice(0, 3); pickType = "amb"; }
+      // 3 cadangan berlabel: ⭐ Paling sesuai (bulanan ≤ 80% bajet, harga paling tinggi), 💰 Paling jimat, 🚀 Maksimum bajet
+      let reco = [];
+      if (pickType === "ok" && picks.length) {
+        const same = S.minat && !alt, pool = same ? greens.filter((v) => v.model === S.minat) : greens.slice();
+        const byPrice = pool.slice().sort((a, b) => b.price - a.price), byMo = pool.slice().sort((a, b) => a.moMin - b.moMin);
+        const comfy = Math.min(0.8 * ansOk, 0.55 * G - K);   // selesa: DSR lepas kereta ≤ 55% & bulanan ≤ 80% bajet
+        const best = byPrice.find((v) => v.moMin <= comfy) || byMo[0];
+        const pick2 = (list, ok) => list.find((v) => ok(v) && (same || v.model !== best.model)) || list.find((v) => ok(v)) || null;
+        const jimat = pick2(byMo, (v) => v !== best && v.moMin < best.moMin);
+        const maks = pick2(byPrice, (v) => v !== best && v !== jimat && v.moMin > best.moMin);
+        reco = [["best", best], ["jimat", jimat], ["maks", maks]].filter(([, v]) => v);
+        picks = reco.map(([, v]) => v);
+      } else if (picks.length) reco = picks.map((v) => ["dp", v]);
 
       // tahap
       const blok = c.stop;
@@ -621,15 +673,33 @@
         $("tLoanE").textContent = "selepas susun hutang";
       }
       $("tK").textContent = rm(K); $("tKE").textContent = `DSR sekarang ${dN.toFixed(0)}%`;
+      // ringkasan mudah faham (lampu isyarat)
+      const dTxt = { "": ["🟢", "Sihat"], amb: ["🟡", "Sederhana"], org: ["🟠", "Tinggi"], bad: ["🔴", "High komitmen"] }[tag[1]];
+      const EZ = [
+        ["💼", showMo ? "Hutang + kereta ikut gaji (DSR)" : "Hutang ikut gaji (DSR)", `${dShow.toFixed(0)}%`, dTxt, `RM${Math.round(dShow)} daripada setiap RM100 gaji bersih`],
+        ["🍚", "Baki untuk kos sara hidup (NDI)", rm(ndi), ndiOk ? ["🟢", "Cukup"] : ["🔴", "Belum cukup"], "Makan, minyak, sewa, bil · bank mahu min RM1,400"],
+        ["🚗", "Bajet ansuran kereta selesa", blok ? "—" : `${rm(ansOk)}/bln`, blok || ansOk <= 0 ? ["🔴", "Belum ada"] : pickType === "ok" && picks.length ? ["🟢", "Ada ruang"] : ["🟡", "Belum cukup"], "Ikut had DSR 65% & NDI RM1,400"],
+        ["📋", "Rekod bayaran 12 bulan", { baik: "Bersih", lewat1: "Lewat 1 bln", lewat2: "Lewat 2 bln+", blok: "AKPK / SAA" }[S.rekod], S.rekod === "baik" ? ["🟢", "OK"] : S.rekod === "lewat1" ? ["🟡", "Perlu jelaskan"] : ["🔴", "Halangan"], ""],
+        ["🪪", "Lesen memandu", { ada: "Ada", L: "Sedang ambil", tiada: "Tiada" }[S.lesen], S.lesen === "ada" ? ["🟢", "OK"] : ["🟡", "Perlu selesai"], ""],
+      ];
+      if (c.n < 9 || c.tooOld) EZ.push(["🎂", "Tempoh loan ikut umur", c.tooOld ? "—" : `${c.n} tahun`, ["🟡", "Had umur"], "Bank hadkan umur tamat loan ~70"]);
+      $("easy").innerHTML = EZ.map(([i, l, v, [dt, st], h]) => `<div class="ez"><span class="ez-i">${i}</span><div class="ez-m"><b>${l}</b>${h ? `<small>${h}</small>` : ""}</div><div class="ez-v"><b>${v}</b><em>${dt} ${st}</em></div></div>`).join("");
+      const NX = (susun || merah || blok) ? ["Ikut jalan penyelesaian / cadangan dalam laporan ni.", "Simpan laporan (butang Download di bawah).", `WhatsApp ${PAKAR.length ? "Shah, Aishah atau Fendi" : ADVISOR}: kami bantu susun strategi, percuma.`]
+        : ["Simpan laporan (butang Download di bawah).", `Hantar kepada ${PAKAR.length ? "Shah, Aishah atau Fendi" : ADVISOR} di WhatsApp.`, "Kami semak dengan bank dan beri sebut harga penuh untuk kereta pilihan anda."];
+      $("next").innerHTML = NX.map((t, i) => `<li><i>${i + 1}</i><span>${t}</span></li>`).join("");
       if (blok) { ["tAns", "tMax", "tLoan"].forEach((id) => { $(id).textContent = "—"; }); const why = c.tooOld && S.rekod !== "blok" ? "had umur loan ~70" : "tak boleh apply bank"; ["tAnsE", "tMaxE", "tLoanE"].forEach((id) => { $(id).textContent = why; }); }
 
-      // cadangan kereta (dalam gambar)
-      $("rec").innerHTML = picks.length ? picks.map((v) => {
-        const mo = pickType === "ok" ? v.moMin : v.moOk, dp = pickType === "ok" ? v.dpMin : v.dpOk;
-        return `<div class="rc ${pickType === "ok" ? "" : "amb"}"><div class="n">${v.name}<small>${v.rb ? `OTR ${rm(v.otr)} − rebate ${rm(v.rb)} = ${rm(v.price)}` : `OTR ${rm(v.otr)} · tiada rebate`}</small></div>
-          <div class="m">${rm(mo)}<small>/bulan · ${c.n} thn</small></div>
-          <div class="dp">${dp < 100 ? "Downpayment: <b>hampir RM0 (full loan)</b>" : `Downpayment dicadang: <b>${rm(dp)}</b>`}${v.st === "max" ? `<br>atau downpayment ${rm(v.dpMin)} → ${rm(v.moMin)}/bln (DSR ${((K + v.moMin) / G * 100).toFixed(0)}%, lebih ketat)` : ""}</div></div>`;
-      }).join("") : `<div class="none">Tiada ${S.minat || "model"} yang sesuai buat masa ini. Ikut cadangan di bawah, atau WhatsApp ${ADVISOR} untuk pilihan lain (penjamin / pemohon bersama).</div>`;
+      // cadangan kereta berlabel (dalam laporan)
+      const recoCards = reco.map(([k, v]) => {
+        const okk = k !== "dp", mo = okk ? v.moMin : v.moOk, dp = okk ? v.dpMin : v.dpOk, d = (K + mo) / G * 100, nd = G - K - mo;
+        return { k, v, mo, dp, d, nd, dc: d >= 80 ? "bad" : d >= 75 ? "org" : d > 65 ? "amb" : "", tag: RTAG[k], blurb: BLURB[v.model] || "", id: ((window.HARGA || []).find((m) => m.model === v.model) || {}).id };
+      });
+      $("rec").innerHTML = recoCards.length ? recoCards.map((r) => `<div class="rk ${r.k}"><div class="rk-t"><span class="rk-tag">${r.tag[0]}</span><small>${r.tag[1]}</small></div>
+          <div class="rk-n">${r.v.name}</div>${r.blurb ? `<div class="rk-b">🚗 ${r.blurb}</div>` : ""}
+          <div class="rk-g"><span>Harga<b>${rm(r.v.price)}</b></span><span>DP<b>${r.dp < 100 ? "RM0" : rm(r.dp)}</b></span><span class="mo">Bulanan<b>${rm(r.mo)}</b></span></div>
+          <div class="rk-f"><span class="dot ${r.dc}"></span>Lepas ambil: DSR <b>${r.d.toFixed(0)}%</b> · baki sara hidup <b>${rm(r.nd)}</b></div>
+          <div class="rk-s">${r.v.rb ? `OTR ${rm(r.v.otr)} − rebate ${rm(r.v.rb)}` : `OTR ${rm(r.v.otr)} · tiada rebate`} · ${c.n} tahun</div>
+          ${r.id && ADVISOR === "Shah" ? `<a class="rk-a" href="/quotation/${r.id}/" target="_blank" rel="noopener">Lihat sebut harga ${r.v.model} →</a>` : ""}</div>`).join("") : `<div class="none">Tiada ${S.minat || "model"} yang sesuai buat masa ini. Ikut cadangan di bawah, atau WhatsApp ${ADVISOR} untuk pilihan lain (penjamin / pemohon bersama).</div>`;
 
       // semua model
       const lab = { ok: ["ok", "✓ Sesuai"], dp: ["amb", "⚠ Tambah DP"], max: ["amb", "⚠ DSR tinggi"], no: ["no", "Belum sesuai"] };
@@ -671,7 +741,7 @@
       if (lv === "tinggi" && !T.length) T.push(["🎉", "Profil anda kemas. <b>Jangan mohon kad / loan baru</b> sebelum kereta lulus."]);
       else T.push(["🚫", "<b>Jangan mohon kad kredit / loan baru</b> sebelum loan kereta lulus. Setiap semakan bank menurunkan skor."]);
       $("tips").innerHTML = T.map(([i, t]) => `<li><span>${i}</span><span>${t}</span></li>`).join("");
-      REP = { lv, picks, pickType, solP, tips: T, dN, dS, showMo, refCar, ndi, tag, blok };
+      REP = { lv, picks, pickType, solP, tips: T, dN, dS, showMo, refCar, ndi, tag, blok, reco: recoCards, EZ };
 
       // WhatsApp
       const job = { kerajaan: "Kerajaan", swasta: "Swasta (tetap)", kontrak: "Kontrak", sendiri: "Bekerja sendiri", gig: "P-hailing / gig" }[S.job];
@@ -701,6 +771,8 @@ Saya lampirkan gambar laporan Magic DSR. Boleh bantu saya apply?`;
 
     // ---------- laporan gambar: simpan / share ----------
     let PAGES = null, GEN = 0, pgTimer = 0, REP = null;
+    const RTAG = { best: ["⭐ PALING SESUAI", "Bulanan selesa, masih ada ruang simpanan"], jimat: ["💰 PALING JIMAT", "Bulanan paling rendah"], maks: ["🚀 MAKSIMUM BAJET", "Paling tinggi yang gaji anda mampu"], dp: ["⚠ PERLU DOWNPAYMENT", "Boleh, dengan downpayment lebih"] };
+    const BLURB = { Axia: "Paling jimat minyak & senang parking", Bezza: "Sedan, boot besar, selesa perjalanan jauh", Myvi: "Hatchback paling laris, nilai jual semula tinggi", Ativa: "SUV kompak turbo, kedudukan duduk tinggi", Alza: "MPV 7 tempat duduk untuk keluarga besar", Traz: "SUV 1.5 CVT, kedudukan duduk tinggi", Aruz: "SUV 7 tempat duduk" };
     const JOBS = { kerajaan: "Kerajaan", swasta: "Swasta (tetap)", kontrak: "Kontrak", sendiri: "Bekerja sendiri", gig: "P-hailing / gig" };
     const esc = (t) => String(t).replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
     const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
@@ -755,14 +827,15 @@ Saya lampirkan gambar laporan Magic DSR. Boleh bantu saya apply?`;
           </div>
           <div class="a4-box">💡 <span class="h">NDI = KOS SARA HIDUP</span> iaitu baki gaji selepas bayar semua hutang${R.showMo ? " dan ansuran kereta" : ""}. Duit ni untuk <b>makan, minyak, sewa rumah, bil &amp; lain-lain</b>. Bank mahu baki sekurang-kurangnya <span class="h">RM1,400 sebulan</span>. Baki anda: <b>${rm(R.ndi)}</b> ${ndiLow ? "⚠ belum cukup" : "✓ cukup"}.</div>
           <div class="a4-sp"></div>${ft(1)}`;
-        const picks = R.picks || [], okT = R.pickType === "ok";
-        const cars = picks.length ? picks.map((v) => { const mo = okT ? v.moMin : v.moOk, dp = okT ? v.dpMin : v.dpOk; return `<div class="a4-car ${okT ? "" : "amb"}"><div class="n">${v.name}</div><div class="s">${v.rb ? `Harga OTR ${rm(v.otr)} tolak rebate ${rm(v.rb)}` : `Harga OTR ${rm(v.otr)} (tiada rebate)`} · tempoh ${c.n} tahun</div>
-            <div class="g"><div>Harga<b>${rm(v.price)}</b></div><div>Downpayment<b>${dp < 100 ? "RM0" : rm(dp)}</b></div><div class="mo">Bulanan<b>${rm(mo)}</b></div></div></div>`; }).join("")
+        const RC = R.reco || [];
+        const cars = RC.length ? RC.map((r) => `<div class="a4-car ${r.k}"><div class="a4-ct"><span class="a4-rt ${r.k}">${r.tag[0]}</span><span class="a4-rs">${r.tag[1]}</span></div><div class="n">${r.v.name}</div><div class="s">${r.blurb ? r.blurb + " · " : ""}${r.v.rb ? `OTR ${rm(r.v.otr)} tolak rebate ${rm(r.v.rb)}` : `OTR ${rm(r.v.otr)} (tiada rebate)`} · ${c.n} tahun</div>
+            <div class="g"><div>Harga<b>${rm(r.v.price)}</b></div><div>Downpayment<b>${r.dp < 100 ? "RM0" : rm(r.dp)}</b></div><div class="mo">Bulanan<b>${rm(r.mo)}</b></div></div>
+            <div class="f"><span class="dot ${r.dc}"></span>Lepas ambil kereta ni: DSR <b>${r.d.toFixed(0)}%</b> · baki kos sara hidup <b>${rm(r.nd)}</b></div></div>`).join("")
           : `<div class="a4-box" style="background:#edf3fb;border-color:#d5e0ef">Buat masa ini tiada ${S.minat || "model"} yang sesuai dengan bajet ansuran anda. Ikut cadangan di bawah, atau WhatsApp kami untuk pilihan penjamin / pemohon bersama.</div>`;
         const list = R.solP ? `<div class="a4-h" style="color:#dc2626">🔴 Jalan penyelesaian untuk anda</div><ol class="a4-ol red">${R.solP.map((t, i) => `<li><i>${i + 1}</i><span>${t}</span></li>`).join("")}</ol>`
           : `<div class="a4-h">Cadangan untuk anda</div><ol class="a4-ol">${(R.tips || []).map(([, t], i) => `<li><i>${i + 1}</i><span>${t}</span></li>`).join("")}</ol>`;
         const page2 = `${hd}
-          <div class="a4-h" style="margin-top:18px">Kereta yang sesuai dengan anda</div>${cars}
+          <div class="a4-h" style="margin-top:18px">🚗 Kereta yang kami syorkan</div>${cars}
           ${list}
           <div class="a4-faham"><b>Faham angka anda</b><br><b>DSR</b> = jumlah hutang bulanan ÷ gaji bersih × 100. Makin rendah, makin baik.
             <table><tr><td style="background:rgba(22,163,74,.2);color:#15803d">30–65%</td><td>Sihat. Bank selesa.</td></tr><tr><td style="background:#fef3c7;color:#a16207">65–75%</td><td>Sederhana. Sesetengah bank masih terima.</td></tr><tr><td style="background:#ffedd5;color:#c2410c">75–80%</td><td>Tinggi. Perlu penjamin atau downpayment lebih.</td></tr><tr><td style="background:#dc2626;color:#fff">80%+</td><td>High komitmen. Susun hutang dulu.</td></tr></table>
@@ -802,7 +875,7 @@ Saya lampirkan gambar laporan Magic DSR. Boleh bantu saya apply?`;
     async function share(P) {
       const files = P.map((p) => p.file);
       if (!(navigator.canShare && navigator.canShare({ files }))) return false;
-      try { await navigator.share({ files, title: "Laporan Magic DSR" }); } catch (err) { if (err && err.name !== "AbortError") return false; }
+      try { await navigator.share({ files, title: "Laporan Magic DSR", text: "Laporan Magic DSR saya" }); } catch (err) { if (err && err.name !== "AbortError") return false; }
       return true;
     }
     $("saveBtn").onclick = () => busy($("saveBtn"), async () => {
