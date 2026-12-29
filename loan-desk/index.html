@@ -462,7 +462,7 @@ function demo(){
     subs.forEach(s=>{log.push({t:s.submit+' 11:30',who:o.pakar,msg:'Submit ke '+s.bank});
       if(s.status!=='Dihantar')log.push({t:s.statusDate+' 16:20',who:o.pakar,msg:s.bank+': status → '+s.status});});
     log.sort((a,b)=>b.t.localeCompare(a.t));
-    return {id:uid(),tel:'',chassis:'',vso:'',warna:'',dca:{on:false,lokasi:'',tarikh:''},rma:{on:false,cawangan:'',tarikh:''},...o,subs,log};
+    return {id:uid(),tel:'',chassis:'',vso:'',warna:'',refNo:'',bookingDate:'',dca:{on:false,lokasi:'',tarikh:''},rma:{on:false,cawangan:'',tarikh:''},...o,subs,log};
   }),users:{fendi:{aktif:true},aishah:{aktif:true}}};
 }
 
@@ -478,9 +478,9 @@ const save=()=>{if(!LIVE)store(KEY,db)}; // live mode never keeps customer data 
 const nul=v=>(v===''||v==null)?null:v;
 const num=v=>(v===''||v==null||isNaN(+v))?null:+v;
 function stampOf(isoTs){const d=new Date(isoTs);return iso(d)+' '+pad(d.getHours())+':'+pad(d.getMinutes())}
-function caseFromRow(r){return {id:r.id,pakar:r.pakar,nama:r.nama,tel:r.tel||'',model:r.model||'',harga:r.harga??'',deposit:r.deposit??'',booking:r.booking||'',chassis:r.chassis||'',vso:r.vso||'',warna:r.warna||'',
+function caseFromRow(r){return {id:r.id,pakar:r.pakar,nama:r.nama,tel:r.tel||'',model:r.model||'',harga:r.harga??'',deposit:r.deposit??'',booking:r.booking||'',chassis:r.chassis||'',vso:r.vso||'',warna:r.warna||'',refNo:r.ref_no||'',bookingDate:r.booking_date||'',
   dca:{on:!!r.dca_on,lokasi:r.dca_lokasi||'',tarikh:r.dca_tarikh||''},rma:{on:!!r.rma_on,cawangan:r.rma_cawangan||'',tarikh:r.rma_tarikh||''},subs:[],log:[],_created:r.created_at}}
-function caseToRow(c){return {id:c.id,pakar:c.pakar,nama:c.nama,tel:nul(c.tel),model:nul(c.model),harga:num(c.harga),deposit:num(c.deposit),booking:nul(c.booking),chassis:nul(c.chassis),vso:nul(c.vso),warna:nul(c.warna),
+function caseToRow(c){return {id:c.id,pakar:c.pakar,nama:c.nama,tel:nul(c.tel),model:nul(c.model),harga:num(c.harga),deposit:num(c.deposit),booking:nul(c.booking),chassis:nul(c.chassis),vso:nul(c.vso),warna:nul(c.warna),ref_no:nul(c.refNo),booking_date:nul(c.bookingDate),
   dca_on:!!c.dca.on,dca_lokasi:nul(c.dca.lokasi),dca_tarikh:nul(c.dca.tarikh),rma_on:!!c.rma.on,rma_cawangan:nul(c.rma.cawangan),rma_tarikh:nul(c.rma.tarikh)}}
 function subFromRow(r){return {id:r.id,bank:r.bank,submit:r.submit,status:r.status,statusDate:r.status_date||'',remark:r.remark||'',amaun:r.amaun??'',tempoh:r.tempoh??'',kadar:r.kadar??'',_created:r.created_at}}
 function subToRow(cid,s){const t=num(s.tempoh);return {id:s.id,case_id:cid,bank:s.bank,submit:s.submit,status:s.status,status_date:nul(s.statusDate),remark:nul(s.remark),amaun:num(s.amaun),tempoh:t==null?null:Math.round(t),kadar:num(s.kadar)}}
@@ -634,11 +634,11 @@ const pecah=t=>String(t||'').split(/[\s\/@.,()\-]+/).filter(Boolean);
 const belakang=w=>['nurul','nur','siti','abdul','muhamad'].filter(d=>w.startsWith(d)&&w.length>=d.length+3).map(d=>w.slice(d.length)); // Norsofi → sofi
 const ejaMemo=new WeakMap();
 function ejaKes(c){
-  const key=[c.nama,c.model,c.warna,c.vso,c.chassis,c.tel,c.subs.map(s=>s.bank).join()].join('|'),m=ejaMemo.get(c);
+  const key=[c.nama,c.model,c.warna,c.vso,c.refNo,c.chassis,c.tel,c.subs.map(s=>s.bank).join()].join('|'),m=ejaMemo.get(c);
   if(m&&m.key===key)return m;
-  const nama=pecah(c.nama).map(eja).filter(Boolean),lain=pecah([c.model,kodOf(c.model),c.warna,c.vso,c.chassis,...c.subs.map(s=>s.bank)].join(' ')).map(eja).filter(Boolean);
-  const semua=pecah([c.nama,c.model,c.warna,c.vso,c.chassis,...c.subs.map(s=>s.bank)].join(' ')).map(asal).filter(Boolean);
-  const n={key,words:[...nama,...nama.flatMap(belakang),...lain],mentah:semua,nama,namaMentah:pecah(c.nama).map(asal),kod:[c.tel,c.vso,c.chassis,c.warna,c.model,kodOf(c.model)].map(x=>String(x||'').toLowerCase().replace(/[^a-z0-9]/g,''))};
+  const nama=pecah(c.nama).map(eja).filter(Boolean),lain=pecah([c.model,kodOf(c.model),c.warna,c.vso,c.refNo,c.chassis,...c.subs.map(s=>s.bank)].join(' ')).map(eja).filter(Boolean);
+  const semua=pecah([c.nama,c.model,c.warna,c.vso,c.refNo,c.chassis,...c.subs.map(s=>s.bank)].join(' ')).map(asal).filter(Boolean);
+  const n={key,words:[...nama,...nama.flatMap(belakang),...lain],mentah:semua,nama,namaMentah:pecah(c.nama).map(asal),kod:[c.tel,c.vso,c.refNo,c.chassis,c.warna,c.model,kodOf(c.model)].map(x=>String(x||'').toLowerCase().replace(/[^a-z0-9]/g,''))};
   ejaMemo.set(c,n);return n;
 }
 const sambung=(ws,t)=>ws.some((_,i)=>ws.slice(i).join('').startsWith(t)); // "nuraina" = "Nur Aina"
@@ -817,7 +817,7 @@ function caseCard(c){const [o,oc]=overall(c);const late=lateOf(c).length;return 
         ${late?`<span class="cs late">${late} submission perlu chase</span>`:''}
       </span>
     </button>${waMini(c)}</div>`}
-const COLS=['Pakar','Nama','Telefon','Kod Model','Model','Kod Warna','VSO Number','Chassis Number','DCA','RMA','Bank','Tarikh Submit','Status Loan','Tarikh Status','Hari','Remark'];
+const COLS=['Pakar','Nama','Telefon','Ref No','Booking Date','Kod Model','Model','Kod Warna','VSO Number','Chassis Number','DCA','RMA','Bank','Tarikh Submit','Status Loan','Tarikh Status','Hari','Remark'];
 function rowsFor(cs){
   const out=[];
   cs.forEach(c=>{const subs=c.subs.length?c.subs:[null];subs.forEach((s,i)=>out.push({c,s,i,n:subs.length}))});
@@ -832,6 +832,8 @@ function renderTable(L,cs){
     const caseCells=i===0?`<td rowspan="${n}" class="pk">${cap(c.pakar)}</td>
       <td rowspan="${n}" class="case-cell" data-act="open" data-id="${c.id}">${esc(c.nama)}</td>
       <td rowspan="${n}" class="nowrap">${esc(c.tel)}</td>
+      <td rowspan="${n}" class="mono nowrap">${esc(c.refNo)||'–'}</td>
+      <td rowspan="${n}" class="nowrap num">${fmtD(c.bookingDate)}</td>
       <td rowspan="${n}" class="mono">${kodOf(c.model)||'–'}</td>
       <td rowspan="${n}" class="nowrap">${esc(c.model)}</td>
       <td rowspan="${n}" class="nowrap">${c.warna?swatch(c.warna)+esc(c.warna):'–'}</td>
@@ -851,7 +853,7 @@ function tsv(){
   const rows=rowsFor(visible());
   const clean=v=>String(v??'').replace(/[\t\n]/g,' ');
   const lines=[COLS.join('\t')];
-  rows.forEach(({c,s})=>lines.push([cap(c.pakar),c.nama,c.tel,kodOf(c.model),c.model,c.warna,c.vso,c.chassis,c.dca.on?'Ya - '+c.dca.lokasi:'Tidak',c.rma.on?'Ya - '+c.rma.cawangan:'Tidak',
+  rows.forEach(({c,s})=>lines.push([cap(c.pakar),c.nama,c.tel,c.refNo,c.bookingDate?fmtD(c.bookingDate):'',kodOf(c.model),c.model,c.warna,c.vso,c.chassis,c.dca.on?'Ya - '+c.dca.lokasi:'Tidak',c.rma.on?'Ya - '+c.rma.cawangan:'Tidak',
     s?s.bank:'',s?fmtD(s.submit):'',s?s.status:'Belum submit',s?fmtD(s.statusDate):'',s?subDays(s):'',s?s.remark:''].map(clean).join('\t')));
   return lines.join('\n');
 }
@@ -1141,6 +1143,8 @@ function renderDetail(id){
       <div><dt>Telefon</dt><dd>${esc(c.tel)||'–'}${wa?` · <a href="${wa}" target="_blank" rel="noopener" style="color:var(--ok)">WhatsApp</a>`:''}</dd></div>
       <div><dt>Model</dt><dd>${modelTxt(c)}${kodOf(c.model)?'':`<br><span class="late" style="font-size:13px">${esc(kodNota(c.model))}</span>`}</dd></div>
       <div class="full"><dt>Kod warna</dt><dd>${c.warna?swatch(c.warna)+'<b>'+esc(c.warna.split(' ')[0])+'</b> '+esc(c.warna.split(' ').slice(1).join(' ')):'–'}</dd></div>
+      <div><dt>Ref No</dt><dd class="mono">${esc(c.refNo)||'–'}</dd></div>
+      <div><dt>Booking Date</dt><dd class="num">${fmtD(c.bookingDate)}</dd></div>
       <div><dt>Harga OTR</dt><dd class="num">${rm(c.harga)}</dd></div>
       <div><dt>Deposit</dt><dd class="num">${rm(c.deposit)}</dd></div>
       <div><dt>Tarikh submit loan</dt><dd class="num">${firstSubmit(c)?fmtD(firstSubmit(c)):'Belum submit'}</dd></div>
@@ -1195,8 +1199,10 @@ function renderForm(id){
       </div></div>
     <label class="f" for="fNama">Nama pelanggan <span class="req">*</span><input class="in" id="fNama" value="${v('nama')}" autocomplete="off"></label>
     <div class="g2">
-      <label class="f" for="fTel">Telefon<input class="in" id="fTel" type="tel" inputmode="tel" value="${v('tel')}" placeholder="012-345 6789"></label>
-      <label class="f" for="fModel">Model<input class="in" id="fModel" list="models" value="${v('model')}" placeholder="Pilih, atau taip CG1XZ" autocomplete="off"></label>
+      <label class="f" for="fTel" style="grid-column:1/-1">Telefon<input class="in" id="fTel" type="tel" inputmode="tel" value="${v('tel')}" placeholder="012-345 6789"></label>
+      <label class="f" for="fRef">Ref No<input class="in mono" id="fRef" value="${v('refNo')}" autocapitalize="characters" autocomplete="off" style="font-size:16px"></label>
+      <label class="f" for="fBook">Booking Date<input class="in" id="fBook" type="date" value="${v('bookingDate')}"></label>
+      <label class="f" for="fModel" style="grid-column:1/-1">Model<input class="in" id="fModel" list="models" value="${v('model')}" placeholder="Pilih, atau taip CG1XZ" autocomplete="off"></label>
       <p class="muted" id="fKod" style="grid-column:1/-1;margin:-4px 0 0;font-size:13px;font-weight:700">${kodHint(c?c.model:'')}</p>
       <label class="f" for="fWarna" style="grid-column:1/-1">Kod warna<select class="in" id="fWarna">${warnaOpts(c?c.model:'',c?c.warna:'')}</select></label>
       <label class="f" for="fHarga">Harga OTR (RM)<input class="in num" id="fHarga" type="number" inputmode="decimal" value="${v('harga')}"></label>
@@ -1229,7 +1235,7 @@ function submitForm(){
   if(!pk)return err('Pilih pakar loan: Fendi atau Aishah.');
   if(!nama){$('#fNama').classList.add('bad');return err('Isi nama pelanggan.')}
   const data={pakar:pk,nama,tel:$('#fTel').value.trim(),model:namaModel($('#fModel').value),harga:$('#fHarga').value,deposit:$('#fDep').value,
-    chassis:$('#fChassis').value.trim().toUpperCase(),vso:$('#fVso').value.trim().toUpperCase(),warna:$('#fWarna').value,
+    chassis:$('#fChassis').value.trim().toUpperCase(),vso:$('#fVso').value.trim().toUpperCase(),warna:$('#fWarna').value,refNo:$('#fRef').value.trim().toUpperCase(),bookingDate:$('#fBook').value,
     dca:{on:$('#fDca').checked,lokasi:$('#fDcaLok').value.trim(),tarikh:$('#fDcaT').value},
     rma:{on:$('#fRma').checked,cawangan:$('#fRmaCaw').value.trim(),tarikh:$('#fRmaT').value}};
   if(id){
