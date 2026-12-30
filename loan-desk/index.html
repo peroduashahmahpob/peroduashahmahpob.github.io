@@ -188,6 +188,11 @@ td.nowrap{white-space:nowrap}
 .sh-f input,.sh-f select{width:100%;min-width:0;height:38px;border:1px solid var(--line);background:var(--surface);border-radius:9px;padding:0 8px;font-size:16px}
 .sh-f input{grid-column:1/-1}
 @media (min-width:640px){.sh-f{grid-template-columns:2fr 1fr 1fr 1fr}.sh-f input{grid-column:auto}}
+.sh-k{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:0 max(8px,env(safe-area-inset-right,0px)) 6px max(8px,env(safe-area-inset-left,0px));background:var(--bg)}
+.sh-k button{border:1px solid var(--line);background:var(--surface);border-radius:9px;padding:4px 2px;min-height:44px;line-height:1.2;font-size:11.5px;font-weight:700;text-align:center;white-space:nowrap}
+.sh-k b{display:block;font-size:16px;font-weight:800}
+.sh-k .ok b{color:var(--ok)} .sh-k .wait b{color:var(--wait)}
+.sh-k button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff} .sh-k button[aria-pressed="true"] b{color:#fff}
 .sh-g{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding-bottom:env(safe-area-inset-bottom,0px)}
 .sh-g table{border-collapse:separate;border-spacing:0;width:max-content;min-width:100%;font-size:var(--z,13px);line-height:1.5}
 .sh-g th,.sh-g td{padding:.4em .65em;border-right:1px solid var(--line);border-bottom:1px solid #C6D4E2;white-space:nowrap;background:var(--surface);vertical-align:top}
@@ -894,11 +899,12 @@ function tsv(){
 
 /* ---------- SHEET: semua kes, semua detail, satu baris satu customer ---------- */
 const SH_Z=[7,9,11,13,15];
-let shF={q:'',bulan:'semua',pakar:'semua',status:'semua'}, shSort={k:-1,d:1};
+let shF={q:'',bulan:'semua',pakar:'semua',status:'semua',loan:'',req:''}, shSort={k:-1,d:1};
 const shMth=s=>(+s.amaun&&+s.tempoh)?((+s.amaun)*(1+(+s.kadar||0)/100*(+s.tempoh)))/((+s.tempoh)*12):'';
 const shRM=v=>v===''||v==null?'':rm(v), shT=v=>v?fmtD(v):'', shYa=(on,t)=>on?'Ya'+(t?' · '+t:''):'';
 /* [tajuk, nilai, papar, warna]; lajur bank (B) ada satu nilai bagi setiap bank */
 const SH=[
+  ['Loan',c=>isApproved(c)?'Dah lulus':'Belum lulus',,c=>isApproved(c)?'ok':'wait'],['Kereta',c=>isReq(c)?'Dah request':'Belum request',,c=>isReq(c)?'ok':'wait'],
   ['Status',c=>overall(c)[0],,c=>({none:''})[overall(c)[1]]??overall(c)[1]],['Pakar',c=>cap(c.pakar)],['Telefon',c=>c.tel],['Ref No',c=>c.refNo],['Booking Date',c=>c.bookingDate,shT],
   ['Kod Model',c=>kodOf(c.model)||''],['Model',c=>namaModel(c.model)||''],['Warna',c=>c.warna],['VSO Number',c=>c.vso],['Chassis Number',c=>c.chassis],
   ['Harga OTR',c=>c.harga,shRM],['Deposit',c=>c.deposit,shRM]];
@@ -908,13 +914,19 @@ const SHB=[
 const SHC=[
   ['DCA',c=>shYa(c.dca.on,c.dca.lokasi)],['Tarikh DCA',c=>c.dca.on?c.dca.tarikh:'',shT],['RMA',c=>shYa(c.rma.on,c.rma.cawangan)],['Tarikh RMA',c=>c.rma.on?c.rma.tarikh:'',shT],
   ['POV',c=>{const p=DRP(c).pov[0];return shYa(p.on,p.remark)}],['Upload LOU',c=>tickOn(c,'lou')?'Siap':''],['UFirst',c=>tickOn(c,'uf')?'Siap':''],
-  ['Request Kereta',c=>isReq(c)?reqLog(c).t.slice(0,10):'',shT],['Kereta',c=>!isReq(c)?'':dapat(c)?'Dah dapat':'Tunggu',,c=>isReq(c)?dapat(c)?'ok':'wait':''],
+  ['Tarikh Request',c=>isReq(c)?reqLog(c).t.slice(0,10):'',shT],['Terima Kereta',c=>!isReq(c)?'':dapat(c)?'Dah dapat':'Tunggu',,c=>isReq(c)?dapat(c)?'ok':'wait':''],
   ['Update Akhir',lastT,v=>v?fmtStamp(v):'']];
 const SHALL=[['Nama',c=>c.nama],...SH,...SHB.map(x=>Object.assign([...x],{bank:1})),...SHC];
 const shVal=(x,c)=>x.bank?(c.subs.length?x[1](c.subs[0]):''):x[1](c);
-function shList(){
+/* empat butang: loan dan kereta boleh ditekan serentak, cth Dah lulus + Belum request */
+const SHK=[['loan','1','Dah lulus','ok'],['loan','0','Belum lulus','wait'],['req','1','Dah request','ok'],['req','0','Belum request','wait']];
+const shIs={loan:isApproved,req:isReq}, shK=(c,k,v)=>v===''||shIs[k](c)===(v==='1');
+function shBase(){
   const f=pencari(shF.q,db.cases);
-  const L=db.cases.filter(c=>(shF.pakar==='semua'||c.pakar===shF.pakar)&&(shF.bulan==='semua'||monOf(c)===shF.bulan)&&matchStatus(c,shF.status)&&(!shF.q.trim()||f(c)))
+  return db.cases.filter(c=>(shF.pakar==='semua'||c.pakar===shF.pakar)&&(shF.bulan==='semua'||monOf(c)===shF.bulan)&&matchStatus(c,shF.status)&&(!shF.q.trim()||f(c)));
+}
+function shList(){
+  const L=shBase().filter(c=>shK(c,'loan',shF.loan)&&shK(c,'req',shF.req))
     .sort((a,b)=>keyDate(b).localeCompare(keyDate(a))||(b._created||'').localeCompare(a._created||''));
   const x=SHALL[shSort.k];if(!x)return L;
   const kosong=v=>v===''||v==null; // sel kosong sentiasa di bawah
@@ -931,12 +943,16 @@ function renderSheet(){
     <select data-shf="bulan" aria-label="Bulan">${o('semua','Bulan',shF.bulan)}${ks.map(k=>o(k,monName(k),shF.bulan)).join('')}</select>
     <select data-shf="pakar" aria-label="Pakar">${o('semua','Pakar',shF.pakar)}${PAKAR.map(k=>o(k,cap(k),shF.pakar)).join('')}</select>
     <select data-shf="status" aria-label="Status">${FILTERS.map(([k,l])=>o(k,k==='semua'?'Status':l,shF.status)).join('')}</select></div>
+  <div class="sh-k" role="group" aria-label="Loan dan kereta">${SHK.map(([k,v,l,w])=>`<button class="${w}" data-act="shk" data-k="${k}" data-v="${v}"><b class="num"></b>${l}</button>`).join('')}</div>
   <div class="sh-g" id="shG" tabindex="0" role="region" aria-label="Jadual semua kes"></div></div>`;
   shGrid();const g=$('#shG');g.scrollLeft=x;g.scrollTop=y;
 }
 function shGrid(){
   const g=$('#shG');if(!g)return;
   const cs=shList(),z=pref.shz??3;
+  const base=shBase();
+  document.querySelectorAll('[data-act="shk"]').forEach(b=>{const {k,v}=b.dataset,lain=k==='loan'?'req':'loan';
+    b.firstChild.textContent=base.filter(c=>shK(c,k,v)&&shK(c,lain,shF[lain])).length;b.setAttribute('aria-pressed',shF[k]===v)});
   g.style.setProperty('--z',SH_Z[z]+'px');
   document.querySelectorAll('[data-act="shz"]').forEach(b=>b.disabled=b.dataset.d<0?z<=0:z>=SH_Z.length-1);
   $('#shN').textContent=cs.length+' customer';
@@ -1408,6 +1424,7 @@ document.addEventListener('click',e=>{
     case 'screen':pref.screen=b.dataset.s;savePref();render();window.scrollTo(0,0);break;
     case 'sheet':pref.back=pref.screen;pref.screen='sheet';savePref();render();break;
     case 'shback':pref.screen=pref.back||'kes';savePref();render();window.scrollTo(0,0);break;
+    case 'shk':{const {k,v}=b.dataset;shF[k]=shF[k]===v?'':v;shGrid();$('#shG').scrollTop=0;break;}
     case 'shz':{const g=$('#shG'),z0=pref.shz??3,z=Math.min(SH_Z.length-1,Math.max(0,z0+ +b.dataset.d)),k=SH_Z[z]/SH_Z[z0],x=g.scrollLeft*k,y=g.scrollTop*k;pref.shz=z;savePref();shGrid();g.scrollLeft=x;g.scrollTop=y;break;}
     case 'shsort':{const i=+b.dataset.i;shSort=shSort.k!==i?{k:i,d:1}:shSort.d>0?{k:i,d:-1}:{k:-1,d:1};shGrid();const n=document.querySelector(`[data-act="shsort"][data-i="${i}"]`);if(n)n.focus({preventScroll:true});$('#shG').scrollTop=0;break;}
     case 'view':pref.view=b.dataset.v;savePref();renderMain();break;
@@ -1418,7 +1435,7 @@ document.addEventListener('click',e=>{
     case 'new':renderForm(null);break;
     case 'edit':renderForm(b.dataset.id);break;
     case 'menu':renderMenu();break;
-    case 'logout':pref.me=null;shF={q:'',bulan:'semua',pakar:'semua',status:'semua'};shSort={k:-1,d:1};model='';q='';bulan=null;rqQ='';rqPick.clear();pref.rqWait=null;savePref();closeSheet();
+    case 'logout':pref.me=null;shF={q:'',bulan:'semua',pakar:'semua',status:'semua',loan:'',req:''};shSort={k:-1,d:1};model='';q='';bulan=null;rqQ='';rqPick.clear();pref.rqWait=null;savePref();closeSheet();
       if(LIVE){if(chan){sb.removeChannel(chan);chan=null}db.cases=[];sb.auth.signOut().finally(()=>renderLogin())}else render();break;
     case 'reset':if(armed(b,'Tekan sekali lagi untuk reset')){db=demo();save();closeSheet();render();toast('Data contoh di-reset')}break;
     case 'addrow':$('#newSubs').insertAdjacentHTML('beforeend',nsubRow());break;
