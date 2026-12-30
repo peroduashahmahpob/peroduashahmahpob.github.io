@@ -197,6 +197,9 @@ td.nowrap{white-space:nowrap}
 .sh-k b{display:block;font-size:16px;font-weight:800}
 .sh-k .ok b{color:var(--ok)} .sh-k .wait b{color:var(--wait)}
 .sh-k button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff} .sh-k button[aria-pressed="true"] b{color:#fff}
+.sh-s{display:flex;align-items:center;gap:6px;padding:0 max(8px,env(safe-area-inset-right,0px)) 6px max(8px,env(safe-area-inset-left,0px));background:var(--bg);font-size:12.5px;font-weight:600;color:var(--muted);white-space:nowrap}
+.sh-s button{border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:99px;min-height:34px;padding:0 12px;font-size:12.5px;font-weight:700}
+.sh-s button[aria-pressed="true"]{background:var(--fg);border-color:var(--fg);color:#fff}
 .sh-g{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding-bottom:env(safe-area-inset-bottom,0px)}
 .sh-g table{border-collapse:separate;border-spacing:0;width:max-content;min-width:100%;font-size:var(--z,13px);line-height:1.5}
 .sh-g th,.sh-g td{padding:.4em .65em;border-right:1px solid var(--line);border-bottom:1px solid #C6D4E2;white-space:nowrap;background:var(--surface);vertical-align:top}
@@ -907,8 +910,10 @@ let shF={q:'',bulan:'semua',pakar:'semua',status:'semua',loan:'',req:''}, shSort
 const shMth=s=>(+s.amaun&&+s.tempoh)?((+s.amaun)*(1+(+s.kadar||0)/100*(+s.tempoh)))/((+s.tempoh)*12):'';
 const shRM=v=>v===''||v==null?'':rm(v), shT=v=>v?fmtD(v):'', shYa=(on,t)=>on?'Ya'+(t?' · '+t:''):'';
 /* [tajuk, nilai, papar, warna]; lajur bank (B) ada satu nilai bagi setiap bank */
+/* Masa kes dimasukkan ke dalam Loan Desk (automatik) */
+const keyIn=c=>c._created?stampOf(c._created):c.log.length?c.log[c.log.length-1].t:'';
 const SH=[
-  ['Loan',c=>isApproved(c)?'Dah lulus':'Belum lulus',,c=>isApproved(c)?'ok':'wait'],['Kereta',c=>isReq(c)?'Dah request':'Belum request',,c=>isReq(c)?'ok':'wait'],
+  ['Loan',c=>isApproved(c)?'Dah lulus':'Belum lulus',,c=>isApproved(c)?'ok':'wait'],['Kereta',c=>isReq(c)?'Dah request':'Belum request',,c=>isReq(c)?'ok':'wait'],['Tarikh Key In',keyIn,v=>v?fmtStamp(v):''],
   ['Status',c=>overall(c)[0],,c=>({none:''})[overall(c)[1]]??overall(c)[1]],['Pakar',c=>cap(c.pakar)],['Telefon',c=>c.tel],['Ref No',c=>c.refNo],['Booking Date',c=>c.bookingDate,shT],
   ['Kod Model',c=>kodOf(c.model)||''],['Model',c=>namaModel(c.model)||''],['Warna',c=>c.warna],['VSO Number',c=>c.vso],['Chassis Number',c=>c.chassis],
   ['Harga OTR',c=>c.harga,shRM],['Deposit',c=>c.deposit,shRM]];
@@ -932,7 +937,7 @@ function shBase(pakar=shF.pakar){
 }
 function shList(){
   const L=shBase().filter(c=>shK(c,'loan',shF.loan)&&shK(c,'req',shF.req))
-    .sort((a,b)=>keyDate(b).localeCompare(keyDate(a))||(b._created||'').localeCompare(a._created||''));
+    .sort((a,b)=>(pref.shKey?keyIn(b).localeCompare(keyIn(a)):0)||keyDate(b).localeCompare(keyDate(a))||(b._created||'').localeCompare(a._created||''));
   const x=SHALL[shSort.k];if(!x)return L;
   const kosong=v=>v===''||v==null; // sel kosong sentiasa di bawah
   return L.map(c=>[shVal(x,c),c]).sort(([a],[b])=>kosong(a)||kosong(b)?kosong(a)-kosong(b):shSort.d*String(a).localeCompare(String(b),'ms',{numeric:true})).map(z=>z[1]);
@@ -949,6 +954,7 @@ function renderSheet(){
     <select data-shf="bulan" aria-label="Bulan">${o('semua','Bulan',shF.bulan)}${ks.map(k=>o(k,monName(k),shF.bulan)).join('')}</select>
     <select data-shf="status" aria-label="Status">${FILTERS.map(([k,l])=>o(k,k==='semua'?'Status':l,shF.status)).join('')}</select></div>
   <div class="sh-k" role="group" aria-label="Loan dan kereta">${SHK.map(([k,v,l,w])=>`<button class="${w}" data-act="shk" data-k="${k}" data-v="${v}"><b class="num"></b>${l}</button>`).join('')}</div>
+  <div class="sh-s" role="group" aria-label="Susunan">Susun: <button data-act="shkey" data-v="">Tarikh submit</button><button data-act="shkey" data-v="1">Tarikh key in</button></div>
   <div class="sh-g" id="shG" tabindex="0" role="region" aria-label="Jadual semua kes"></div></div>`;
   shGrid();const g=$('#shG');g.scrollLeft=x;g.scrollTop=y;
 }
@@ -957,6 +963,7 @@ function shPakarKira(){document.querySelectorAll('[data-act="shp"]').forEach(b=>
 function shGrid(){
   const g=$('#shG');if(!g)return;
   const cs=shList(),z=pref.shz??3;
+  document.querySelectorAll('[data-act="shkey"]').forEach(b=>b.setAttribute('aria-pressed',shSort.k<0&&!!b.dataset.v===!!pref.shKey)); // tajuk lajur ditekan = dua-dua padam
   shPakarKira();
   const base=shBase();
   document.querySelectorAll('[data-act="shk"]').forEach(b=>{const {k,v}=b.dataset,lain=k==='loan'?'req':'loan';
@@ -971,7 +978,7 @@ function shGrid(){
 }
 /* ---- gambar Sheet untuk share / download ----
    Dipecah kepada beberapa gambar supaya tulisan kekal tajam bila di-zoom (had kanvas iPhone 16.7 juta piksel) */
-const SHR=['Nama','Loan','Kereta','Pakar','Telefon','Ref No','Booking Date','Model','Warna','VSO Number','Bank','Status Loan'], SH_FAIL=10;
+const SHR=['Nama','Loan','Kereta','Tarikh Key In','Pakar','Telefon','Ref No','Booking Date','Model','Warna','VSO Number','Bank','Status Loan'], SH_FAIL=10;
 let shX={mod:'semua',tel:true,gen:0,files:[],urls:[]};
 const shNada={ok:'#157A3A',bad:'#BE2A20',wait:'#955000',info:'#0B6592',kiv:'#56606E',book:'#0B6E42'};
 function shPlan(cs){
@@ -1513,6 +1520,7 @@ document.addEventListener('click',e=>{
     case 'shmod':shX.mod=b.dataset.m;shBuild();break;
     case 'shsend':navigator.share({files:shX.files}).catch(err=>{if(err&&err.name!=='AbortError')toast('Tak dapat share. Tekan Download.')});break;
     case 'shdl':shX.urls.forEach((u,i)=>setTimeout(()=>{const l=document.createElement('a');l.href=u;l.download=shX.files[i]?shX.files[i].name:'Loan Desk.png';document.body.appendChild(l);l.click();l.remove()},i*400));break;
+    case 'shkey':pref.shKey=!!b.dataset.v;savePref();shSort={k:-1,d:1};shGrid();$('#shG').scrollTop=0;break;
     case 'shp':shF.pakar=b.dataset.p;shGrid();$('#shG').scrollTop=0;if($('#shOut'))shBuild();break;
     case 'shk':{const {k,v}=b.dataset;shF[k]=shF[k]===v?'':v;shGrid();$('#shG').scrollTop=0;break;}
     case 'shz':{const g=$('#shG'),z0=pref.shz??3,z=Math.min(SH_Z.length-1,Math.max(0,z0+ +b.dataset.d)),k=SH_Z[z]/SH_Z[z0],x=g.scrollLeft*k,y=g.scrollTop*k;pref.shz=z;savePref();shGrid();g.scrollLeft=x;g.scrollTop=y;break;}
