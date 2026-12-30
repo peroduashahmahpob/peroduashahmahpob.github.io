@@ -180,6 +180,7 @@ td.nowrap{white-space:nowrap}
 .sh{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;background:var(--surface);padding-top:env(safe-area-inset-top,0px)}
 .sh-top{background:var(--head);color:#fff;display:flex;align-items:center;gap:8px;padding:6px max(8px,env(safe-area-inset-right,0px)) 6px max(8px,env(safe-area-inset-left,0px))}
 .sh-top button{border:0;background:rgba(6,30,60,.28);color:#fff;border-radius:10px;height:40px;min-width:40px;padding:0 11px;font-weight:700;font-size:14px;white-space:nowrap}
+.sh-top .dl{background:#fff;color:var(--accent);display:flex;align-items:center;gap:6px;font-weight:800} .sh-top .dl svg{width:17px;height:17px}
 .sh-top button[disabled]{opacity:.45}
 .sh-top .ti{flex:1;min-width:0;font-size:13px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sh-top .ti b{display:block;font-size:15px}
@@ -718,6 +719,7 @@ function armed(btn,label){
 /* ---------- icons ---------- */
 const IC={
   lulus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16 9.5"/></svg>',
+  dl:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>',
   sheet:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9.5h18M3 14.5h18M9.5 4v16"/></svg>',
   kes:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>',
   chase:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>',
@@ -947,8 +949,8 @@ function renderSheet(){
   const ks=[...new Set(db.cases.map(monOf).filter(Boolean))].sort().reverse();
   const o=(k,l,v)=>`<option value="${k}" ${k===v?'selected':''}>${l}</option>`;
   $('#app').innerHTML=`<div class="sh">
-  <header class="sh-top"><button data-act="shback" aria-label="Kembali">‹ Kembali</button><span class="ti"><b>Sheet</b><span id="shN" class="num"></span></span>
-    <button data-act="shz" data-d="-1" aria-label="Kecilkan">A−</button><button data-act="shz" data-d="1" aria-label="Besarkan">A+</button><button data-act="shshare">Share</button></header>
+  <header class="sh-top"><button data-act="shback" aria-label="Kembali" style="font-size:22px;line-height:1">‹</button><span class="ti"><b>Sheet</b><span id="shN" class="num"></span></span>
+    <button data-act="shz" data-d="-1" aria-label="Kecilkan">A−</button><button data-act="shz" data-d="1" aria-label="Besarkan">A+</button><button class="dl" data-act="shshare" aria-label="Download atau share gambar">${IC.dl}Download</button></header>
   ${shPakar()}
   <div class="sh-f"><input id="shQ" type="search" placeholder="Cari nama" value="${esc(shF.q)}" aria-label="Cari">
     <select data-shf="bulan" aria-label="Bulan">${o('semua','Bulan',shF.bulan)}${ks.map(k=>o(k,monName(k),shF.bulan)).join('')}</select>
@@ -1023,7 +1025,7 @@ function shLukis(P,pi){
 }
 function shShare(){
   if(!shList().length){toast('Tiada customer untuk di-share.');return}
-  openSheet(`<div class="ph"><div class="t"><b>Share Sheet</b></div><button class="x" data-act="close" aria-label="Tutup">✕</button></div>
+  openSheet(`<div class="ph"><div class="t"><b>Download / Share</b></div><button class="x" data-act="close" aria-label="Tutup">✕</button></div>
   <div class="pb stack" style="padding-top:14px">
     ${shPakar()}
     <div class="vt" role="group" aria-label="Isi gambar" style="align-self:start"><button data-act="shmod" data-m="semua">Semua detail</button><button data-act="shmod" data-m="ringkas">Ringkas</button></div>
@@ -1031,6 +1033,8 @@ function shShare(){
     <div id="shOut"></div><button class="btn block" data-act="shcopy">Salin untuk Excel / Google Sheets</button></div>`);
   shPakarKira();shBuild();
 }
+/* iPhone tak boleh download banyak gambar terus dari laman; laluannya ialah menu Share > Save Image */
+const isIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1);
 const shBuang=()=>{shX.urls.forEach(u=>URL.revokeObjectURL(u));shX.urls=[];shX.files=[]};
 async function shBuild(){
   const g=++shX.gen,O=()=>g===shX.gen&&$('#shOut');shBuang();
@@ -1046,9 +1050,10 @@ async function shBuild(){
     }
     shX.files=files;shX.urls=files.map(f=>URL.createObjectURL(f));
     const n=files.length,bagi=n<=SH_FAIL&&!!navigator.canShare&&navigator.canShare({files});
-    $('#shOut').innerHTML=`<div class="stack" style="gap:8px">${bagi?`<button class="btn wa block" data-act="shsend">Share ${n>1?n+' gambar':'gambar'}</button>`:''}
-      <button class="btn block" data-act="shdl">Download ${n>1?n+' gambar':'gambar'}</button>
-      <p class="muted" style="margin:0;font-size:13px">${bagi&&touch()?'Di iPhone: tekan <b>Share</b>, kemudian <b>Save Image</b> untuk masuk ke Photos. ':''}${n>1?'Dipecah kepada '+n+' gambar supaya tulisan tajam bila di-zoom. Nak kurang? Tapis dulu di Sheet.':''}</p>
+    const g1=n>1?n+' gambar':'gambar',ios=isIOS()&&bagi;
+    $('#shOut').innerHTML=`<div class="stack" style="gap:8px">${ios?`<button class="btn wa block" data-act="shsend">Download / Share ${g1}</button>`
+      :`<button class="btn primary block" data-act="shdl">Download ${g1}</button>${bagi?`<button class="btn wa block" data-act="shsend">Share ${g1}</button>`:''}`}
+      <p class="muted" style="margin:0;font-size:13px">${ios?`Lepas tekan, pilih <b>Save ${n>1?n+' Images':'Image'}</b> untuk simpan dalam Photos, atau pilih <b>WhatsApp</b> untuk hantar. `:''}${n>1?'Dipecah kepada '+n+' gambar supaya tulisan tajam bila di-zoom. Nak kurang? Pilih Ringkas, atau tapis dulu di Sheet.':''}</p>
       ${shX.urls.map((u,i)=>`<a href="${u}" download="${esc(files[i].name)}" aria-label="Download gambar ${i+1}"><img src="${u}" alt="Gambar ${i+1} daripada ${n}" style="width:100%;display:block;border:1px solid var(--line);border-radius:8px"></a>`).join('')}</div>`;
   }catch(e){if(O())$('#shOut').innerHTML='<p class="err" style="margin:0">Gambar tak dapat dibuat. Cuba tapis kepada kurang customer.</p>'}
 }
