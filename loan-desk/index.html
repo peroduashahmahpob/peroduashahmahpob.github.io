@@ -173,6 +173,36 @@ tr.r-fendi td.pk{color:var(--fendi);font-weight:800}
 tr.r-aishah td.pk{color:var(--aishah);font-weight:800}
 td.nowrap{white-space:nowrap}
 
+/* paparan Sheet: satu skrin penuh, nama + tajuk dibekukan macam Google Sheets */
+.shbtn{border:1px solid rgba(255,255,255,.55);background:rgba(6,30,60,.28);color:#fff;border-radius:99px;padding:0 12px;height:36px;font-weight:700;font-size:13px;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.shbtn svg{width:16px;height:16px;flex:none}
+@media (max-width:479px){.top-row{gap:8px}.top-row .brand b{font-size:16px;white-space:nowrap}.top-row .shbtn{padding:0 9px}.top-row .brand small,.top-row .me .nm{display:none}.top-row .me{padding:3px}}
+.sh{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;background:var(--surface);padding-top:env(safe-area-inset-top,0px)}
+.sh-top{background:var(--head);color:#fff;display:flex;align-items:center;gap:8px;padding:6px max(8px,env(safe-area-inset-right,0px)) 6px max(8px,env(safe-area-inset-left,0px))}
+.sh-top button{border:0;background:rgba(6,30,60,.28);color:#fff;border-radius:10px;height:40px;min-width:40px;padding:0 11px;font-weight:700;font-size:14px;white-space:nowrap}
+.sh-top button[disabled]{opacity:.45}
+.sh-top .ti{flex:1;min-width:0;font-size:13px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-top .ti b{display:block;font-size:15px}
+.sh-top :focus-visible{outline-color:#fff}
+.sh-f{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:6px max(8px,env(safe-area-inset-right,0px)) 6px max(8px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--line);background:var(--bg)}
+.sh-f input,.sh-f select{width:100%;min-width:0;height:38px;border:1px solid var(--line);background:var(--surface);border-radius:9px;padding:0 8px;font-size:16px}
+.sh-f input{grid-column:1/-1}
+@media (min-width:640px){.sh-f{grid-template-columns:2fr 1fr 1fr 1fr}.sh-f input{grid-column:auto}}
+.sh-g{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding-bottom:env(safe-area-inset-bottom,0px)}
+.sh-g table{border-collapse:separate;border-spacing:0;width:max-content;min-width:100%;font-size:var(--z,13px);line-height:1.5}
+.sh-g th,.sh-g td{padding:.4em .65em;border-right:1px solid var(--line);border-bottom:1px solid #C6D4E2;white-space:nowrap;background:var(--surface);vertical-align:top}
+.sh-g th{padding:0;font-size:1em;letter-spacing:0;text-transform:none;color:var(--fg);background:#E1EAF3;z-index:2}
+.sh-g th button{border:0;background:none;width:100%;text-align:left;padding:.55em .65em;font-weight:700;white-space:nowrap}
+.sh-g tbody tr{cursor:pointer}
+.sh-g tbody tr:nth-child(even) td{background:#F6F9FC}
+.sh-g .c0{position:sticky;left:0;z-index:1;width:3em;min-width:3em;max-width:3em;text-align:center;padding-inline:0;color:var(--muted)}
+.sh-g .c1{position:sticky;left:3em;z-index:1;width:11.5em;min-width:11.5em;max-width:11.5em;border-right:2px solid #A9BDD0}
+.sh-g th.c0,.sh-g th.c1{z-index:3} .sh-g th.c0{vertical-align:middle}
+.sh-g td.c1 button{border:0;background:none;padding:0;text-align:left;font-weight:700;white-space:normal;overflow-wrap:anywhere;line-height:1.3;width:100%}
+.sh-g tr.fendi td.c0{box-shadow:inset 4px 0 0 var(--fendi)} .sh-g tr.aishah td.c0{box-shadow:inset 4px 0 0 var(--aishah)}
+.sh-g td i{font-style:normal;display:block;min-height:1.5em}
+.sh-g td i.ok,.sh-g td .ok{color:var(--ok);font-weight:700} .sh-g td .bad{color:var(--bad);font-weight:700} .sh-g td .wait{color:var(--wait);font-weight:700} .sh-g td .info{color:var(--info);font-weight:700} .sh-g td .book{color:var(--book);font-weight:800} .sh-g td .kiv{color:var(--kiv);font-weight:700}
+
 /* buttons */
 .btn{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 14px;font-weight:700;font-size:14px}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
@@ -533,7 +563,7 @@ function reloadSoon(ms){clearTimeout(reloadT);reloadT=setTimeout(async()=>{
 function afterReload(){
   const ae=document.activeElement, panel=document.querySelector('#sheet .panel');
   const typing=ae&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName);
-  if(ae&&ae.id==='q'){renderList()}else if(ae&&ae.dataset&&ae.dataset.rqloc){}else if(ae&&(ae.id==='rqQ'||ae.dataset.rqbank)){if(ae.id==='rqQ')renderRq()}else if(!(typing&&panel&&panel.contains(ae))){refreshBehind()}else{refreshBehind()}
+  if(ae&&(ae.id==='shQ'||ae.dataset.shf)){shGrid()}else if(ae&&ae.id==='q'){renderList()}else if(ae&&ae.dataset&&ae.dataset.rqloc){}else if(ae&&(ae.id==='rqQ'||ae.dataset.rqbank)){if(ae.id==='rqQ')renderRq()}else if(!(typing&&panel&&panel.contains(ae))){refreshBehind()}else{refreshBehind()}
   if(openId&&panel&&document.getElementById('subs')&&!(typing&&panel.contains(ae))){
     if(!byId(openId)){closeSheet();toast('Kes ini telah dipadam.');return}
     const st=panel.scrollTop;renderDetail(openId);const np=document.querySelector('#sheet .panel');if(np)np.scrollTop=st}
@@ -676,6 +706,7 @@ function armed(btn,label){
 /* ---------- icons ---------- */
 const IC={
   lulus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16 9.5"/></svg>',
+  sheet:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9.5h18M3 14.5h18M9.5 4v16"/></svg>',
   kes:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>',
   chase:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>',
   dash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
@@ -706,6 +737,7 @@ function login(uidv){
 /* ---------- shell ---------- */
 function render(){
   if(!me()){renderLogin();return}
+  if(pref.screen==='sheet'){renderSheet();return}
   const u=USERS[me()];
   const lateN=db.cases.filter(inTabAny).reduce((n,c)=>n+lateOf(c).length,0);
   function inTabAny(c){return pref.tab==='semua'||c.pakar===pref.tab}
@@ -717,7 +749,8 @@ function render(){
     <div class="top-row">
       <div class="brand"><b>TSM <span>Loan Desk</span></b><small>TSM Perodua</small></div>
       <span class="sp"></span>${LIVE?`<span class="demo-pill${liveOk?' on':''}" id="livePill">${liveOk?'● LIVE':'○ OFFLINE'}</span>`:'<span class="demo-pill">DEMO</span>'}
-      <button class="me" data-act="menu" aria-label="Menu pengguna"><span class="av ${u.id}">${u.init}</span>${u.nama}</button>
+      <button class="shbtn" data-act="sheet" aria-label="Buka Sheet, semua detail dalam satu jadual">${IC.sheet}Sheet</button>
+      <button class="me" data-act="menu" aria-label="Menu pengguna"><span class="av ${u.id}">${u.init}</span><span class="nm">${u.nama}</span></button>
     </div>
     ${showSeg?`<div class="seg" role="group" aria-label="Pakar loan">
       <button data-act="tab" data-t="semua" aria-pressed="${pref.tab==='semua'}">Semua <span class="n">${cnt('semua')}</span></button>
@@ -733,6 +766,7 @@ function render(){
   renderMain();
 }
 function renderMain(){
+  if(pref.screen==='sheet'){renderSheet();return}
   const m=$('#main');if(!m)return;
   ({kes:renderKes,lulus:renderLulus,chase:renderChase,dash:renderDash,kira:renderKira})[pref.screen](m);
 }
@@ -856,6 +890,65 @@ function tsv(){
   rows.forEach(({c,s})=>lines.push([cap(c.pakar),c.nama,c.tel,c.refNo,c.bookingDate?fmtD(c.bookingDate):'',kodOf(c.model),c.model,c.warna,c.vso,c.chassis,c.dca.on?'Ya - '+c.dca.lokasi:'Tidak',c.rma.on?'Ya - '+c.rma.cawangan:'Tidak',
     s?s.bank:'',s?fmtD(s.submit):'',s?s.status:'Belum submit',s?fmtD(s.statusDate):'',s?subDays(s):'',s?s.remark:''].map(clean).join('\t')));
   return lines.join('\n');
+}
+
+/* ---------- SHEET: semua kes, semua detail, satu baris satu customer ---------- */
+const SH_Z=[7,9,11,13,15];
+let shF={q:'',bulan:'semua',pakar:'semua',status:'semua'}, shSort={k:-1,d:1};
+const shMth=s=>(+s.amaun&&+s.tempoh)?((+s.amaun)*(1+(+s.kadar||0)/100*(+s.tempoh)))/((+s.tempoh)*12):'';
+const shRM=v=>v===''||v==null?'':rm(v), shT=v=>v?fmtD(v):'', shYa=(on,t)=>on?'Ya'+(t?' · '+t:''):'';
+/* [tajuk, nilai, papar, warna]; lajur bank (B) ada satu nilai bagi setiap bank */
+const SH=[
+  ['Status',c=>overall(c)[0],,c=>({none:''})[overall(c)[1]]??overall(c)[1]],['Pakar',c=>cap(c.pakar)],['Telefon',c=>c.tel],['Ref No',c=>c.refNo],['Booking Date',c=>c.bookingDate,shT],
+  ['Kod Model',c=>kodOf(c.model)||''],['Model',c=>namaModel(c.model)||''],['Warna',c=>c.warna],['VSO Number',c=>c.vso],['Chassis Number',c=>c.chassis],
+  ['Harga OTR',c=>c.harga,shRM],['Deposit',c=>c.deposit,shRM]];
+const SHB=[
+  ['Bank',s=>s.bank],['Status Loan',s=>s.status,,s=>ST[s.status][0]],['Tarikh Submit',s=>s.submit,shT],['Tarikh Status',s=>s.statusDate,shT],['Hari',s=>subDays(s)??'',,(s,c)=>isLate(c,s)?'bad':''],
+  ['Jumlah Loan',s=>s.amaun,shRM],['Tahun',s=>s.tempoh],['Kadar %',s=>s.kadar],['Bulanan',shMth,v=>v===''?'':rm2(v)],['Remark',s=>s.remark]];
+const SHC=[
+  ['DCA',c=>shYa(c.dca.on,c.dca.lokasi)],['Tarikh DCA',c=>c.dca.on?c.dca.tarikh:'',shT],['RMA',c=>shYa(c.rma.on,c.rma.cawangan)],['Tarikh RMA',c=>c.rma.on?c.rma.tarikh:'',shT],
+  ['POV',c=>{const p=DRP(c).pov[0];return shYa(p.on,p.remark)}],['Upload LOU',c=>tickOn(c,'lou')?'Siap':''],['UFirst',c=>tickOn(c,'uf')?'Siap':''],
+  ['Request Kereta',c=>isReq(c)?reqLog(c).t.slice(0,10):'',shT],['Kereta',c=>!isReq(c)?'':dapat(c)?'Dah dapat':'Tunggu',,c=>isReq(c)?dapat(c)?'ok':'wait':''],
+  ['Update Akhir',lastT,v=>v?fmtStamp(v):'']];
+const SHALL=[['Nama',c=>c.nama],...SH,...SHB.map(x=>Object.assign([...x],{bank:1})),...SHC];
+const shVal=(x,c)=>x.bank?(c.subs.length?x[1](c.subs[0]):''):x[1](c);
+function shList(){
+  const f=pencari(shF.q,db.cases);
+  const L=db.cases.filter(c=>(shF.pakar==='semua'||c.pakar===shF.pakar)&&(shF.bulan==='semua'||monOf(c)===shF.bulan)&&matchStatus(c,shF.status)&&(!shF.q.trim()||f(c)))
+    .sort((a,b)=>keyDate(b).localeCompare(keyDate(a))||(b._created||'').localeCompare(a._created||''));
+  const x=SHALL[shSort.k];if(!x)return L;
+  const kosong=v=>v===''||v==null; // sel kosong sentiasa di bawah
+  return L.map(c=>[shVal(x,c),c]).sort(([a],[b])=>kosong(a)||kosong(b)?kosong(a)-kosong(b):shSort.d*String(a).localeCompare(String(b),'ms',{numeric:true})).map(z=>z[1]);
+}
+function renderSheet(){
+  const old=$('#shG'),x=old?old.scrollLeft:0,y=old?old.scrollTop:0;
+  const ks=[...new Set(db.cases.map(monOf).filter(Boolean))].sort().reverse();
+  const o=(k,l,v)=>`<option value="${k}" ${k===v?'selected':''}>${l}</option>`;
+  $('#app').innerHTML=`<div class="sh">
+  <header class="sh-top"><button data-act="shback" aria-label="Kembali">‹ Kembali</button><span class="ti"><b>Sheet</b><span id="shN" class="num"></span></span>
+    <button data-act="shz" data-d="-1" aria-label="Kecilkan">A−</button><button data-act="shz" data-d="1" aria-label="Besarkan">A+</button><button data-act="shcopy">Salin</button></header>
+  <div class="sh-f"><input id="shQ" type="search" placeholder="Cari nama, telefon, chassis, VSO, bank" value="${esc(shF.q)}" aria-label="Cari">
+    <select data-shf="bulan" aria-label="Bulan">${o('semua','Bulan',shF.bulan)}${ks.map(k=>o(k,monName(k),shF.bulan)).join('')}</select>
+    <select data-shf="pakar" aria-label="Pakar">${o('semua','Pakar',shF.pakar)}${PAKAR.map(k=>o(k,cap(k),shF.pakar)).join('')}</select>
+    <select data-shf="status" aria-label="Status">${FILTERS.map(([k,l])=>o(k,k==='semua'?'Status':l,shF.status)).join('')}</select></div>
+  <div class="sh-g" id="shG" tabindex="0" role="region" aria-label="Jadual semua kes"></div></div>`;
+  shGrid();const g=$('#shG');g.scrollLeft=x;g.scrollTop=y;
+}
+function shGrid(){
+  const g=$('#shG');if(!g)return;
+  const cs=shList(),z=pref.shz??3;
+  g.style.setProperty('--z',SH_Z[z]+'px');
+  document.querySelectorAll('[data-act="shz"]').forEach(b=>b.disabled=b.dataset.d<0?z<=0:z>=SH_Z.length-1);
+  $('#shN').textContent=cs.length+' customer';
+  const cell=(x,v,w)=>{const t=esc(x[2]?x[2](v):v);return w&&t?`<span class="${w}">${t}</span>`:t};
+  g.innerHTML=`<table><thead><tr><th class="c0">#</th>${SHALL.map((x,i)=>`<th${i?'':' class="c1"'} aria-sort="${shSort.k===i?shSort.d>0?'ascending':'descending':'none'}"><button data-act="shsort" data-i="${i}">${x[0]}${shSort.k===i?shSort.d>0?' ▲':' ▼':''}</button></th>`).join('')}</tr></thead><tbody>${
+    cs.map((c,n)=>`<tr class="${c.pakar}" data-act="open" data-id="${c.id}"><td class="c0 num">${n+1}</td><td class="c1"><button>${esc(c.nama)}</button></td>${SHALL.slice(1).map(x=>`<td class="num">${
+      x.bank?c.subs.map(s=>`<i>${cell(x,x[1](s),x[3]&&x[3](s,c))}</i>`).join(''):cell(x,x[1](c),x[3]&&x[3](c))}</td>`).join('')}</tr>`).join('')}</tbody></table>${cs.length?'':'<div class="empty" style="margin:16px;border:0">Tiada kes yang sepadan. Tukar carian atau pilihan di atas.</div>'}`;
+}
+/* Salin: satu baris setiap bank supaya boleh ditapis dalam Excel */
+function shTsv(){
+  const clean=v=>String(v??'').replace(/[\t\r\n]/g,' ');
+  return [SHALL.map(x=>x[0]).join('\t'),...shList().flatMap(c=>(c.subs.length?c.subs:[null]).map(s=>SHALL.map(x=>{const v=x.bank?s?x[1](s):'':x[1](c);return clean(x[2]===shT?shT(v):v)}).join('\t')))].join('\n');
 }
 
 /* ---------- DAH LULUS & REQUEST KERETA ---------- */
@@ -1313,6 +1406,10 @@ document.addEventListener('click',e=>{
     case 'model':model=b.dataset.m===model?'':b.dataset.m;renderList();break;
     case 'clear':cariLama=null;model='';q='';pref.filter='semua';savePref();renderMain();break;
     case 'screen':pref.screen=b.dataset.s;savePref();render();window.scrollTo(0,0);break;
+    case 'sheet':pref.back=pref.screen;pref.screen='sheet';savePref();render();break;
+    case 'shback':pref.screen=pref.back||'kes';savePref();render();window.scrollTo(0,0);break;
+    case 'shz':{const g=$('#shG'),z0=pref.shz??3,z=Math.min(SH_Z.length-1,Math.max(0,z0+ +b.dataset.d)),k=SH_Z[z]/SH_Z[z0],x=g.scrollLeft*k,y=g.scrollTop*k;pref.shz=z;savePref();shGrid();g.scrollLeft=x;g.scrollTop=y;break;}
+    case 'shsort':{const i=+b.dataset.i;shSort=shSort.k!==i?{k:i,d:1}:shSort.d>0?{k:i,d:-1}:{k:-1,d:1};shGrid();const n=document.querySelector(`[data-act="shsort"][data-i="${i}"]`);if(n)n.focus({preventScroll:true});$('#shG').scrollTop=0;break;}
     case 'view':pref.view=b.dataset.v;savePref();renderMain();break;
     case 'filter':pref.filter=b.dataset.f;savePref();renderList();break;
     case 'open':renderDetail(b.dataset.id);break;
@@ -1321,7 +1418,7 @@ document.addEventListener('click',e=>{
     case 'new':renderForm(null);break;
     case 'edit':renderForm(b.dataset.id);break;
     case 'menu':renderMenu();break;
-    case 'logout':pref.me=null;model='';q='';bulan=null;rqQ='';rqPick.clear();pref.rqWait=null;savePref();closeSheet();
+    case 'logout':pref.me=null;shF={q:'',bulan:'semua',pakar:'semua',status:'semua'};shSort={k:-1,d:1};model='';q='';bulan=null;rqQ='';rqPick.clear();pref.rqWait=null;savePref();closeSheet();
       if(LIVE){if(chan){sb.removeChannel(chan);chan=null}db.cases=[];sb.auth.signOut().finally(()=>renderLogin())}else render();break;
     case 'reset':if(armed(b,'Tekan sekali lagi untuk reset')){db=demo();save();closeSheet();render();toast('Data contoh di-reset')}break;
     case 'addrow':$('#newSubs').insertAdjacentHTML('beforeend',nsubRow());break;
@@ -1335,7 +1432,7 @@ document.addEventListener('click',e=>{
     case 'delsub':{const c=byId(openId);const s=c.subs.find(x=>x.id===b.dataset.sub);
       if(armed(b,'Tekan sekali lagi untuk padam '+s.bank)){c.subs=c.subs.filter(x=>x!==s);api.deleteSub(s.id);addLog(c,'Submission '+s.bank+' dipadam');save();refreshBehind();renderDetail(c.id);toast(s.bank+' dipadam')}break;}
     case 'delcase':{const c=byId(b.dataset.id);if(armed(b,'Tekan sekali lagi untuk padam kes '+c.nama)){db.cases=db.cases.filter(x=>x!==c);api.deleteCase(c.id);save();closeSheet();render();toast('Kes dipadam')}break;}
-    case 'copytsv':{const text=tsv();const done=()=>toast('Disalin. Paste dalam Excel atau Google Sheets.');
+    case 'shcopy':case 'copytsv':{const text=a==='shcopy'?shTsv():tsv();const done=()=>toast('Disalin. Paste dalam Excel atau Google Sheets.');
       const fallback=()=>openSheet(`<div class="ph"><div class="t"><b>Salin untuk Excel</b></div><button class="x" data-act="close" aria-label="Tutup">✕</button></div><div class="pb" style="padding-top:12px"><p class="muted" style="margin-top:0">Pilih semua teks di bawah, salin, kemudian paste dalam Excel.</p><textarea class="in mono" id="tsvBox" rows="12" style="font-size:12px" readonly>${esc(text)}</textarea></div>`);
       try{navigator.clipboard.writeText(text).then(done,()=>{fallback();const t=$('#tsvBox');t&&t.select()})}catch(err){fallback()}break;}
   }
@@ -1372,6 +1469,7 @@ document.addEventListener('submit',e=>{
   }else if(e.target.id==='caseForm')submitForm();
 });
 document.addEventListener('input',e=>{
+  if(e.target.id==='shQ'){shF.q=e.target.value;shGrid();$('#shG').scrollTop=0}
   if(e.target.id==='q'){setQ(e.target.value);renderList()}
   if(e.target.dataset&&e.target.dataset.rqloc){const c=byId(e.target.dataset.id),k=e.target.dataset.rqloc;if(c){const [o,f]=DRP(c)[k];o[f]=e.target.value;if(e.target.value.trim()&&!o.on){o.on=true;const b=document.querySelector(`[data-act="rqdr"][data-k="${k}"][data-id="${c.id}"]`);if(b){b.setAttribute('aria-pressed','true');b.firstChild.textContent='✓'}}rqBuild(false)}}
   if(e.target.id==='rqQ'){rqQ=e.target.value;renderRq()}
@@ -1381,6 +1479,7 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('change',e=>{
   const t=e.target;
+  if(t.dataset.shf){shF[t.dataset.shf]=t.value;shGrid();$('#shG').scrollTop=0;return}
   if(t.id==='kTempoh'){calc();return}
   if(t.dataset.rq){t.checked?rqPick.add(t.dataset.rq):rqPick.delete(t.dataset.rq);t.closest('.rq').classList.toggle('on',t.checked);rqBar();return}
   if(t.dataset.rqloc){const c=byId(t.dataset.id),k=t.dataset.rqloc,v=t.value.trim(),was=t.dataset.was==='1';if(!c)return;const [o,f]=DRP(c)[k];if(v!==t.defaultValue.trim()||o.on!==was){o[f]=v;t.defaultValue=v;t.dataset.was=o.on?1:0;const on=o.on;if(k!=='pov')api.updateCase(c);
