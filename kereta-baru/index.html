@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="ms"><head><meta charset="utf-8">
+<title>Panduan kereta baru anda</title>
+<meta name="description" content="Jadual servis, lokasi, harga servis, manual digital, renew insurance dan towing 24 jam.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Panduan selepas dapat kereta">
+<meta property="og:description" content="Jadual servis, lokasi, harga servis, manual digital, renew insurance dan towing 24 jam.">
+<meta property="og:url" content="https://peroduashahmahpob.github.io/kereta-baru/">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800;900&display=swap">
+<style>
+:root{--sun:#ffd21f;--tar:#22252a;--red:#d81e1e;--white:#fff}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--tar);color:var(--tar);color-scheme:light;font:17px/1.5 Overpass,"Trebuchet MS",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(38px,8.5vw,64px);line-height:1.02;font-weight:900;max-width:12em;text-wrap:balance}
+h2{font-size:clamp(30px,6vw,44px);line-height:1.08;font-weight:900;text-wrap:balance}
+h3{font-size:23px;line-height:1.15;font-weight:800}
+section,footer{padding:clamp(44px,7vw,80px) max(5vw,18px)}
+.in{max-width:1040px;margin:auto}
+.lead{margin-top:12px;max-width:36em}
+svg{display:block}
+a,button,input{font:inherit}
+:focus-visible{outline:3px solid #1769e0;outline-offset:3px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:8px 22px;border:0;border-radius:10px;background:var(--tar);color:#fff;font-weight:800;text-decoration:none;cursor:pointer}
+.btn:active{transform:scale(.97)}
+
+/* Hero */
+.hero{background:var(--sun);padding-bottom:0;padding-inline:0;position:relative;overflow:hidden}
+.hero .in{max-width:calc(1040px + 2*max(5vw,18px));padding:0 max(5vw,18px);position:relative;z-index:2}
+.scene{position:relative;height:clamp(300px,46vw,430px);margin-top:10px;overflow:hidden}
+.sun{position:absolute;right:12%;top:8%;width:110px;height:110px;border-radius:50%;background:#fff3b0;animation:pulse 4s ease-in-out infinite}
+.lay{position:absolute;left:0;width:200%;animation:slide linear infinite}
+.lay svg{width:100%;height:100%}
+.far{bottom:92px;height:130px;animation-duration:40s}
+.near{bottom:88px;height:92px;animation-duration:18s}
+.road{position:absolute;inset:auto 0 0;height:92px;background:var(--tar);border-top:6px solid #fff}
+.dash{position:absolute;left:0;bottom:30px;height:8px;width:calc(100% + 120px);background:repeating-linear-gradient(90deg,#fff 0 64px,transparent 64px 120px);animation:dash .7s linear infinite}
+.scene .car{position:absolute;left:50%;bottom:44px;width:min(76vw,400px);margin-left:calc(min(76vw,400px)/-2);animation:arrive 1.8s cubic-bezier(.2,.8,.3,1) both}
+.body{animation:bob .5s ease-in-out infinite alternate}
+.wheel{transform-box:fill-box;transform-origin:center;animation:spin .7s linear infinite}
+.conf{position:absolute;top:-24px;width:10px;height:16px;z-index:1;animation:fall linear 3 both}
+
+/* Servis */
+.serv{margin-top:-1px;position:relative;color:#fff;background:var(--tar)}
+.track{position:relative;margin-top:28px;height:64px;border-bottom:8px solid #fff}
+.track:after{content:"";position:absolute;inset:auto 0 -8px;height:8px;background:var(--red);transform-origin:left;transform:scaleX(var(--p,.17));transition:transform 1.4s ease-in-out}
+.track .car{position:absolute;bottom:-3px;left:0;width:96px;margin-left:-48px;transform:translateX(var(--x,60px));transition:transform 1.4s ease-in-out}
+.stops{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stops button{border:0;background:none;color:#fff;padding:22px 2px 14px;cursor:pointer;position:relative;text-align:center;border-radius:0 0 12px 12px;transition:background .4s,color .4s;line-height:1.3}
+.stops button:before{content:"";position:absolute;top:-16px;left:50%;width:24px;height:24px;margin-left:-12px;border-radius:50%;background:#fff;border:6px solid var(--tar);z-index:1}
+.stops b{display:block;font-size:clamp(19px,5vw,34px);font-weight:900;white-space:nowrap}
+.stops span{display:block}
+.stops i{display:block;font-style:normal;font-weight:800;margin-top:4px;font-size:16px}
+.stops .on{background:var(--sun);color:var(--tar)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:36px clamp(28px,6vw,72px);margin-top:48px}
+.bar{height:26px;border-radius:13px;background:#41464e;overflow:hidden;margin:4px 0 14px}
+.bar div{height:100%;border-radius:13px;background:var(--sun);transform-origin:left}
+.km div{animation:fillA 5s ease-out infinite}
+.bl div{background:#fff;animation:fillB 5s ease-out infinite}
+.two p{margin:8px 0 16px}
+.calc{background:#fff;color:var(--tar);border-radius:16px;padding:24px}
+.calc label{display:block;margin:10px 0 6px;font-weight:600}
+.calc input{width:100%;min-height:50px;padding:8px 14px;font-size:17px;border:2px solid var(--tar);border-radius:10px;background:#fff;color:var(--tar)}
+.calc ul{list-style:none;margin:16px 0 0;padding:0}
+.calc li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid #d5d7da}
+.calc li b{white-space:nowrap}
+.note{font-size:15px;margin:10px 0 0!important}
+
+/* Link */
+.links{background:#fff}
+.row{display:grid;grid-template-columns:128px minmax(0,1fr);gap:20px clamp(20px,5vw,56px);align-items:center;padding:30px 0;border-bottom:2px solid var(--tar)}
+.row:last-child{border:0;padding-bottom:0}
+.row svg{width:100%}
+.row p{margin:8px 0 16px;max-width:34em}
+.pin{animation:hop 1.6s ease-in-out infinite}
+.ring{transform-box:fill-box;transform-origin:center;animation:ring 1.6s ease-out infinite}
+.span{transform-box:fill-box;transform-origin:50% 85%;animation:wag 1.4s ease-in-out infinite alternate}
+.pages{animation:scroll 5s ease-in-out infinite alternate}
+
+/* Insurance */
+.ins{background:#00594f;color:#fff;overflow:hidden}
+.ins h2{font-size:clamp(42px,10vw,76px);line-height:1}
+.ins .lead{font-size:19px}
+.ins .top{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:24px 48px;align-items:center}
+.ins h3{margin-bottom:12px}
+.brolly{transform-box:fill-box;transform-origin:50% 100%;animation:sway 3s ease-in-out infinite alternate}
+.drop{animation:rain .9s linear infinite}
+.pay{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pay div{background:var(--sun);color:var(--tar);border-radius:14px;padding:18px 16px;line-height:1.3}
+.pay b{display:block;font-size:clamp(27px,7vw,44px);font-weight:900;line-height:1.1}
+.ins ul,.ins ol{margin:0;padding:0;list-style:none}
+.ins #lebih li{padding-left:36px;text-indent:-36px}.ins #lebih svg{text-indent:0}
+.ins li{padding:11px 0;border-top:1px solid #5d9790;font-size:19px;font-weight:600}
+.ins li svg{display:inline-block;width:24px;height:24px;margin-right:12px;vertical-align:-5px}
+.send{background:#fff;color:var(--tar);border-radius:16px;padding:24px}
+.send li{border-color:#d5d7da}
+.send p{margin:12px 0 18px}
+.send .btn{width:100%;background:var(--red)}
+.jump{margin-top:18px}
+
+/* Kecemasan */
+.sos{background:var(--red);color:#fff;overflow:hidden}
+.num{display:block;font-size:clamp(38px,11vw,84px);font-weight:900;line-height:1.1;color:#fff;text-decoration:none;white-space:nowrap;margin:16px 0}
+.sos .btn{background:#fff;color:var(--red)}
+.acts{display:flex;flex-wrap:wrap;gap:12px}
+.tow{width:min(100%,460px);margin-top:36px;animation:tow 7s linear infinite}
+.lamp{animation:blink .6s steps(2) infinite}
+
+/* Team */
+.team{background:var(--sun)}
+.ppl{margin-top:24px}
+.ppl a{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px 0;border-top:2px solid var(--tar);color:inherit;text-decoration:none}
+.ppl b{display:block;font-size:24px;font-weight:900;line-height:1.2}
+.ppl .btn{flex:none;padding:8px 18px}
+footer{color:#fff;padding-block:36px}
+/* Review */
+.rev{background:#13213b;color:#fff}
+.rev .in{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:28px 48px;align-items:center}
+.rev img{display:block;width:100%;max-width:440px;height:auto;margin:auto}
+.rev .btn{background:#e8662f;color:#13213b;margin-top:22px;font-size:19px;min-height:56px}
+.stars{display:flex;gap:8px;margin-bottom:18px}
+.stars svg{width:44px;height:44px;animation:star 3s ease-in-out infinite}
+@media(max-width:480px){.row{grid-template-columns:84px minmax(0,1fr)}.row .btn{padding:8px 16px}}
+
+@keyframes slide{to{transform:translateX(-50%)}}
+@keyframes dash{to{transform:translateX(-120px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes bob{to{transform:translateY(-2px)}}
+@keyframes arrive{from{transform:translateX(-38vw)}}
+@keyframes pulse{50%{transform:scale(1.1)}}
+@keyframes fall{to{transform:translate(var(--d),760px) rotate(800deg)}}
+@keyframes fillA{0%{transform:scaleX(0)}60%,100%{transform:scaleX(1)}}
+@keyframes fillB{0%{transform:scaleX(0)}60%,100%{transform:scaleX(.67)}}
+@keyframes hop{50%{transform:translateY(-12px)}}
+@keyframes ring{from{transform:scale(.3);opacity:1}to{transform:scale(1.2);opacity:0}}
+@keyframes wag{from{transform:rotate(-14deg)}to{transform:rotate(16deg)}}
+@keyframes scroll{15%{transform:translateY(0)}85%,100%{transform:translateY(-50px)}}
+@keyframes sway{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+@keyframes rain{from{transform:translate(8px,-40px)}to{transform:translate(-22px,110px)}}
+@keyframes star{0%,30%,100%{transform:none}15%{transform:scale(1.3) rotate(18deg)}}
+@keyframes blink{50%{opacity:.15}}
+@keyframes tow{0%{transform:translateX(-110vw)}30%,70%{transform:none}100%{transform:translateX(110vw)}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}.conf{display:none}.bl div{transform:scaleX(.67)}html{scroll-behavior:auto}}
+</style></head><body>
+
+<section class="hero">
+  <div class="in">
+    <h1>Tahniah, kereta baru dah jadi milik anda!</h1>
+    <p class="lead">Terima kasih daripada team kami. Ini panduan ringkas selepas ambil kereta: bila servis, di mana, berapa harga dan siapa nak dihubungi.</p>
+    <a class="btn jump" href="#insurance">Renew insurance di sini</a>
+  </div>
+  <div class="scene" aria-hidden="true">
+    <div class="sun"></div>
+    <div class="lay far"><svg viewBox="0 0 1600 130" preserveAspectRatio="none"><path fill="#f4b400" d="M0 130V80S100 8 200 8S300 80 400 80S500 34 600 34S700 80 800 80S900 8 1000 8S1100 80 1200 80S1300 34 1400 34S1500 80 1600 80V130Z"/></svg></div>
+    <div class="lay near"><svg viewBox="0 0 1600 92" preserveAspectRatio="none"><path fill="#d98a00" d="M0 92V58S100 26 200 26S300 58 400 58S500 8 600 8S700 58 800 58S900 26 1000 26S1100 58 1200 58S1300 8 1400 8S1500 58 1600 58V92Z"/></svg></div>
+    <div class="road"><div class="dash"></div></div>
+    <div class="car" data-bow="1"></div>
+  </div>
+</section>
+
+<section class="serv"><div class="in">
+  <h2>Bila perlu hantar servis?</h2>
+  <p class="lead">Tiga hentian pertama kereta anda.</p>
+  <div class="track" id="track" aria-hidden="true"><div class="car"></div></div>
+  <div class="stops" id="stops">
+    <button type="button"><b>1,000 km</b><span>atau 1 bulan</span><i>Inspection</i></button>
+    <button type="button"><b>10,000 km</b><span>atau 6 bulan</span><i>Servis</i></button>
+    <button type="button"><b>20,000 km</b><span>atau 12 bulan</span><i>Servis</i></button>
+  </div>
+  <div class="two">
+    <div>
+      <h3>Kira yang mana sampai dulu</h3>
+      <p>Selepas itu, servis setiap 10,000 km atau setiap 6 bulan. Contoh: baru 4 bulan tapi dah cukup 10,000 km, terus hantar servis.</p>
+      <div>Jarak: 10,000 km</div><div class="bar km"><div></div></div>
+      <div>Masa: 4 daripada 6 bulan</div><div class="bar bl"><div></div></div>
+    </div>
+    <div class="calc">
+      <h3>Kira tarikh servis anda</h3>
+      <label for="tarikh">Tarikh ambil kereta</label>
+      <input type="date" id="tarikh">
+      <ul id="hasil"></ul>
+      <p class="note">Hantar lebih awal jika jarak km sampai dulu.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="links"><div class="in">
+  <h2>Semua yang perlu, satu tekan saja</h2>
+  <div class="row">
+    <svg viewBox="0 0 120 120" aria-hidden="true"><path d="M8 78 44 62l34 14 34-16v42l-34 14-34-14-36 16Z" fill="#ffd21f"/><path d="M44 62v40l34 14V76Z" fill="#f4b400"/><ellipse class="ring" cx="60" cy="86" rx="26" ry="10" fill="none" stroke="#d81e1e" stroke-width="4"/><g class="pin"><path d="M60 86C44 62 36 54 36 40a24 24 0 0 1 48 0c0 14-8 22-24 46Z" fill="#d81e1e"/><circle cx="60" cy="40" r="10" fill="#fff"/></g></svg>
+    <div><h3>Di mana nak servis?</h3><p>Buka app UFirst dan pilih service centre, atau cari dan booking melalui link ini.</p><a class="btn" href="https://www.perodua.com.my/locate" target="_blank" rel="noopener">Cari service centre</a></div>
+  </div>
+  <div class="row">
+    <svg viewBox="0 0 120 120" aria-hidden="true"><path d="M14 10h66v100l-11-8-11 8-11-8-11 8-11-8-11 8Z" fill="#22252a"/><path d="M26 30h42M26 46h42M26 62h26" stroke="#fff" stroke-width="6"/><path d="M26 82h42" stroke="#ffd21f" stroke-width="9"/><g class="span"><path d="M84 106V58a19 19 0 0 1-6-32v17l12 7 12-7V26a19 19 0 0 1-6 32v48a6 6 0 0 1-12 0Z" fill="#d81e1e"/></g></svg>
+    <div><h3>Berapa harga servis?</h3><p>Buka link ini dan pilih variant kereta anda untuk lihat harga.</p><a class="btn" href="https://www.perodua.com.my/after-sales/service-maintenance" target="_blank" rel="noopener">Semak harga servis</a></div>
+  </div>
+  <div class="row">
+    <svg viewBox="0 0 120 120" aria-hidden="true"><defs><clipPath id="scr"><rect x="34" y="14" width="52" height="88" rx="3"/></clipPath></defs><rect x="28" y="4" width="64" height="112" rx="11" fill="#22252a"/><rect x="34" y="14" width="52" height="88" rx="3" fill="#fff"/><g clip-path="url(#scr)"><g class="pages"><path d="M34 14h52v34H34Z" fill="#ffd21f"/><path d="M42 40v-7l6-9h20l8 9v7Z" fill="#d81e1e"/><circle cx="49" cy="40" r="4"/><circle cx="69" cy="40" r="4"/><path d="M41 58h38M41 68h38M41 78h24M41 122h38M41 132h26" stroke="#22252a" stroke-width="4"/><path d="M41 88h38v24H41Z" fill="#d81e1e"/></g></g></svg>
+    <div><h3>Mana buku manual?</h3><p>Sekarang tiada lagi buku bercetak. Pilih model anda dan baca manual terus di telefon.</p><a class="btn" href="https://eownersmanual.perodua.com.my/ourcars" target="_blank" rel="noopener">Buka manual digital</a></div>
+  </div>
+</div></section>
+
+<section class="ins" id="insurance"><div class="in">
+  <div class="top">
+    <div><h2>Nak renew insurance? Tengok sini</h2>
+    <p class="lead">Jom renew insurance dengan Perodua dan dapatkan hadiah menarik.</p></div>
+    <svg viewBox="0 0 400 270" aria-hidden="true"><g id="rain" stroke="#8fd0c6" stroke-width="4" stroke-linecap="round"></g>
+      <g class="brolly"><path d="M200 60v140" stroke="#fff" stroke-width="7"/><path d="M40 140Q50 24 200 20t160 120q-26-22-53 0-27-22-54 0-26-22-53 0-26-22-53 0-27-22-54 0-27-22-53 0Z" fill="#ffd21f"/><path d="M147 140Q152 50 200 20q48 30 53 120-26-22-53 0-26-22-53 0Z" fill="#f4b400"/></g>
+      <path d="M20 256h360" stroke="#fff" stroke-width="6"/><g id="inscar"></g></svg>
+  </div>
+  <div class="two">
+    <div><h3>Boleh bayar ansuran</h3>
+      <div class="pay"><div><b>3–12 kali</b>Shopee PayLater</div><div><b>3 bulan</b>Atome</div></div>
+      <p class="note">Pastikan credit limit anda mencukupi.</p>
+      <h3 style="margin-top:32px">Kelebihan renew dengan Perodua</h3>
+      <ul id="lebih"><li>Di bawah program PTPP (Perodua Total Protect Plus)</li><li>All driver</li><li>Towing 24 jam</li><li>Elaun banjir</li></ul></div>
+    <div class="send"><h3>Nak quotation? Hantar 3 perkara ini</h3>
+      <ol><li>1. Gambar geran</li><li>2. Email</li><li>3. No telefon</li></ol>
+      <p>Kami akan sediakan quotation dan share harga setiap panel insurance sekali.</p>
+      <a class="btn" href="https://wa.me/60137258194?text=Hi%20Shah%2C%20saya%20nak%20renew%20insurance%20kereta.%0A%0A1%29%20Geran%3A%20%28saya%20lampirkan%20gambar%29%0A2%29%20Email%3A%20%0A3%29%20No%20tel%3A%20" target="_blank" rel="noopener">WhatsApp untuk quotation</a></div>
+  </div>
+</div></section>
+
+<section class="sos"><div class="in">
+  <h2>Kecemasan di jalan? Call towing Perodua 24 jam</h2>
+  <a class="num" href="tel:1800885555">1-800-88-5555</a>
+  <div class="acts"><a class="btn" href="tel:1800885555">Call sekarang</a><button class="btn" id="salin" type="button">Salin nombor</button></div>
+  <svg class="tow" viewBox="0 0 460 130" aria-hidden="true">
+    <path d="M20 96h300V84H20Z" fill="#22252a"/><path d="M300 96V34h62l34 32h34a10 10 0 0 1 10 10v20Z" fill="#ffd21f"/><path d="M322 46h35l22 22h-57Z" fill="#22252a"/>
+    <rect class="lamp" x="318" y="20" width="30" height="14" rx="5" fill="#fff"/>
+    <g id="towed"></g>
+    <g id="tw"></g></svg>
+</div></section>
+
+<section class="team"><div class="in">
+  <h2>Ada soalan? WhatsApp kami</h2>
+  <div class="ppl" id="ppl">
+    <a href="https://wa.me/60137258194" target="_blank" rel="noopener"><span><b>Shah</b>013-725 8194</span><span class="btn">WhatsApp</span></a>
+    <a href="https://wa.me/60189048194" target="_blank" rel="noopener"><span><b>En Fendi</b>018-904 8194</span><span class="btn">WhatsApp</span></a>
+    <a href="https://wa.me/60182031020" target="_blank" rel="noopener"><span><b>Cik Aishah</b>018-203 1020</span><span class="btn">WhatsApp</span></a>
+  </div>
+</div></section>
+<footer><div class="in"><h3>Semoga perjalanan anda sentiasa dalam keadaan selamat.</h3></div></footer>
+
+<section class="rev" id="review"><div class="in">
+  <div>
+    <div class="stars" id="stars" aria-hidden="true"></div>
+    <h2>Macam mana servis kami? Bagi review di Google</h2>
+    <p class="lead">Review anda untuk TSM Perodua, Team Shah Mahpob, sangat membantu kami. Tekan butang ini, atau scan QR dari telefon lain.</p>
+    <a class="btn" href="https://tinyurl.com/reviewshahmahpob" target="_blank" rel="noopener">Tulis Google Review</a>
+    <p class="lead">Terima kasih atas sokongan anda.</p>
+  </div>
+  <img src="review-qr.jpg" width="1024" height="1280" alt="Kod QR untuk review TSM Perodua, Team Shah Mahpob: tinyurl.com/reviewshahmahpob">
+</div></section>
+
+<script>{
+const $=i=>document.getElementById(i);
+const wheel=(x,y,r)=>`<g class="wheel"><circle cx="${x}" cy="${y}" r="${r}" fill="#0f1114"/><circle cx="${x}" cy="${y}" r="${r*.62}" fill="#dfe3e8"/><path d="M${x-r*.55} ${y}h${r*1.1}M${x} ${y-r*.55}v${r*1.1}" stroke="#555b64" stroke-width="${r*.2}"/></g>`;
+const shell=`<path d="M10 84V62q0-10 12-13l20-5 26-25q7-7 18-7h50q12 0 21 8l28 25 34 7q15 3 16 16v16q0 4-5 4H15q-5 0-5-4Z" fill="#d81e1e"/>
+<path d="M10 72h225v12q0 4-5 4H15q-5 0-5-4Z" fill="#a81313"/>
+<path d="M55 44 76 24q4-4 11-4h22v24Z" fill="#26343f"/><path d="M116 20h19q8 0 14 5l21 19h-54Z" fill="#26343f"/><path d="M124 20h11l20 24h-11Z" fill="#4b6373"/>
+<path d="M112 46v38M122 54h14" stroke="#7f0d0d" stroke-width="2.5"/><path d="M214 55q17 3 19 12h-14Z" fill="#fff6c9"/><path d="M10 58h13v10H10Z" fill="#ff8a6b"/>`;
+const bow=`<path d="M112 12Q84-14 78 2t34 10Q140-14 146 2t-34 10Z" fill="#fff"/><path d="m112 12-16 20M112 12l16 20" stroke="#fff" stroke-width="7"/><circle cx="112" cy="11" r="6" fill="#ffd21f"/>`;
+document.querySelectorAll('.car').forEach(c=>c.innerHTML=`<svg viewBox="0 -12 245 118"><g class="body">${shell}${c.dataset.bow?bow:''}</g>${wheel(58,86,18)}${wheel(186,86,18)}</svg>`);
+$('towed').innerHTML=`<g transform="translate(48 5) scale(.93 .75)"><g fill="#fff">${shell.replace('#d81e1e','#fff').replace('#a81313','#d5d9de').replace('#7f0d0d','#9aa1a9')}</g><circle cx="58" cy="88" r="18" fill="#0f1114"/><circle cx="186" cy="88" r="18" fill="#0f1114"/></g>`;
+$('tw').innerHTML=wheel(80,104,19)+wheel(126,104,19)+wheel(390,104,19);
+
+$('inscar').innerHTML=`<g transform="translate(78 152)">${shell}${wheel(58,86,18)}${wheel(186,86,18)}</g>`;
+$('rain').innerHTML=Array.from({length:22},(_,i)=>`<path class="drop" d="M${i*19+6} ${i*47%130}l-4 14" style="animation-delay:-${i*.37%.9}s"/>`).join('');
+document.querySelectorAll('#lebih li').forEach(l=>l.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#ffd21f"/><path d="m6 12 4 4 8-8" fill="none" stroke="#22252a" stroke-width="3"/></svg>'));
+
+$('stars').innerHTML=[0,1,2,3,4].map(i=>`<svg viewBox="0 0 24 24" style="animation-delay:${i*.18}s"><path fill="#f7b234" d="m12 1 3.2 7.4 8 .7-6 5.300 1.800 7.900L12 18.100l-7 4.200 1.800-7.900-6-5.300 8-.7Z"/></svg>`).join('');
+
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const hero=document.querySelector('.hero'),cols=['#d81e1e','#fff','#22252a'];
+for(let i=0;i<30;i++){const c=document.createElement('i');c.className='conf';c.style.cssText=`left:${Math.random()*100}%;background:${cols[i%3]};--d:${Math.random()*120-60}px;animation-duration:${3+Math.random()*3}s;animation-delay:${Math.random()*2}s`;hero.append(c)}
+
+// Kereta bergerak dari satu hentian ke hentian seterusnya
+const st=[...$('stops').children];let at=0,timer;
+function go(i){at=i;const f=(i*2+1)/6,t=$('track');t.style.setProperty('--p',f);t.style.setProperty('--x',t.clientWidth*f+'px');st.forEach((b,n)=>b.classList.toggle('on',n===i))}
+const run=()=>{clearInterval(timer);if(!calm)timer=setInterval(()=>go((at+1)%3),3200)};
+st.forEach((b,i)=>b.onclick=()=>{go(i);run()});
+const ro=new ResizeObserver(()=>go(at));ro.observe($('track'));run();
+
+// Tarikh servis
+const bln=['Jan','Feb','Mac','Apr','Mei','Jun','Jul','Ogos','Sep','Okt','Nov','Dis'],inp=$('tarikh');
+const add=(y,m,d,n)=>{const last=new Date(y,m+n+1,0).getDate();return new Date(y,m+n,Math.min(d,last))};
+function calc(){const [y,m,d]=inp.value.split('-').map(Number);
+ $('hasil').innerHTML=[['Inspection 1,000 km',1],['Servis 10,000 km',6],['Servis 20,000 km',12]].map(([t,n])=>{const x=y>1999?add(y,m-1,d,n):0;return `<li><span>${t}</span><b>${x?x.getDate()+' '+bln[x.getMonth()]+' '+x.getFullYear():n+' bulan'}</b></li>`}).join('')}
+const now=new Date();inp.value=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
+try{const s=localStorage.getItem('tarikh-ambil');if(s)inp.value=s}catch{}
+inp.oninput=()=>{try{localStorage.setItem('tarikh-ambil',inp.value)}catch{}calc()};calc();
+
+$('salin').onclick=async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText('1800885555');b.textContent='Nombor disalin'}catch{b.textContent='Tekan lama nombor di atas'}setTimeout(()=>b.textContent='Salin nombor',2500)};
+}</script></body></html>
